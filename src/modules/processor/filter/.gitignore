@@ -1,0 +1,11 @@
+.libs
+*.o
+*.lo
+*.la
+.libs
+.deps
+Makefile
+Makefile.in
+tokens.c
+grammar.c
+grammar.h

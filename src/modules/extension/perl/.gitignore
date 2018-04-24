@@ -1,0 +1,13 @@
+.libs
+*.o
+*.lo
+*.la
+.libs
+.deps
+Makefile
+Makefile.in
+expr-xm_perl-funcproc.c
+expr-xm_perl-funcproc.h
+libnxperl.c
+xsinit.c
+ppport.h

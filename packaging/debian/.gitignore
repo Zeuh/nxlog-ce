@@ -1,0 +1,15 @@
+.libs
+*.o
+*.lo
+*.la
+debhelper.log
+files
+substvars
+tmp
+*.log
+*.substvars
+nxlog
+nxlog-dbg
+*.debhelper
+control
+changelog

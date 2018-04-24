@@ -1,0 +1,16 @@
+.libs
+*.o
+*.lo
+*.la
+.deps
+stamp-h1
+config.h
+config.h.in
+Makefile
+Makefile.in
+config.h.in
+expr-tokens.c
+expr-grammar.c
+expr-grammar.h
+expr-core-funcproc.c
+expr-core-funcproc.h

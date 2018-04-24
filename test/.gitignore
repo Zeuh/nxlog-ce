@@ -1,0 +1,10 @@
+.libs
+*.o
+*.lo
+*.la
+Makefile.in
+Makefile
+*.trs
+module-tester.sh.log
+conf-tester.sh.log
+test-suite.log

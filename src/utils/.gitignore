@@ -1,0 +1,12 @@
+.libs
+*.o
+*.lo
+*.la
+.deps
+.libs
+Makefile
+Makefile.in
+pricalc
+nxlog-processor
+stresstest
+nxlog-stmnt-verifier

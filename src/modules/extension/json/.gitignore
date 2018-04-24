@@ -1,0 +1,10 @@
+.libs
+*.o
+*.lo
+*.la
+expr-xm_json-funcproc.c
+expr-xm_json-funcproc.h
+.libs
+.deps
+Makefile
+Makefile.in

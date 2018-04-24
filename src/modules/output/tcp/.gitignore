@@ -1,0 +1,10 @@
+.libs
+*.o
+*.lo
+*.la
+.libs
+.deps
+Makefile
+Makefile.in
+expr-om_tcp-funcproc.c
+expr-om_tcp-funcproc.h

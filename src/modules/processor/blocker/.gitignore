@@ -1,0 +1,10 @@
+.libs
+*.o
+*.lo
+*.la
+Makefile
+Makefile.in
+.libs
+.deps
+expr-pm_blocker-funcproc.c
+expr-pm_blocker-funcproc.h

@@ -1,0 +1,6 @@
+.libs
+*.o
+*.lo
+*.la
+nxlog.spec
+nxlog.spec.RHEL5

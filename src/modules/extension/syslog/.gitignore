@@ -1,0 +1,10 @@
+.libs
+*.o
+*.lo
+*.la
+.libs
+.deps
+Makefile
+Makefile.in
+expr-xm_syslog-funcproc.c
+expr-xm_syslog-funcproc.h

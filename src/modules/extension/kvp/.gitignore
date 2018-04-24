@@ -1,0 +1,10 @@
+.libs
+*.o
+*.lo
+*.la
+.deps
+.libs
+Makefile
+Makefile.in
+expr-xm_kvp-funcproc.c
+expr-xm_kvp-funcproc.h

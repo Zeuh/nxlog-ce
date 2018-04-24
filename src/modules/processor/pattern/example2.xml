@@ -1,0 +1,183 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<patterndb>
+ <!-- creation date -->
+ <created>2010-01-01 01:02:03</created>
+ <!-- pattern database version -->
+ <version>42</version>
+ 
+ <!-- patterns are grouped usually by application or log source -->
+ <group>
+   <!-- name of the pattern group -->
+   <name>pam message</name>
+   <!-- id comes from the database -->
+   <id>42</id>
+
+   <pattern>
+    <!-- id comes from the database after export -->
+    <id>42</id>
+
+    <!-- patterns are matched for fields. All 'match' conditions must be true for a given
+         event, ie. they are 'and'-ed -->
+    <matchfield>
+     <!-- name of the field containing the string to match on -->
+     <name>SourceName</name>
+     <!-- match can be exact or regexp -->
+     <type>exact</type>
+     <value>sshd</value>
+    </matchfield>
+
+    <matchfield>
+     <name>Message</name>
+     <!-- match can be exact or regexp
+          For regexp perl compatible regexp is to be used.
+          The given expression will be matched from the start of the subject, ie as if ^ was
+          specified at the beginning of regexp. -->
+     <type>regexp</type>
+     <value>^pam_unix\(ssh\:session\): session opened for user (\S+) by (\S+)\(uid=(\d+)\)</value>
+     <!-- if the regexp contains captured substrings, ie. stuff within (), the contents will be
+          saved in 'field' -->
+      <!-- For captured substings the order of 'capturedfield' elements matter!
+           These must be in the same order as in the regexp and the count must equal
+           to the () pairs -->
+     <capturedfield>
+	<name>user_name</name>
+        <type>string</type>
+     </capturedfield>
+     <capturedfield>
+	<name>by_user_name</name>
+        <type>string</type>
+     </capturedfield>
+     <capturedfield>
+	<name>by_user_id</name>
+        <type>integer</type>
+     </capturedfield>
+    </matchfield>
+
+    <!-- define fields and values to be set if the event matches the pattern -->
+    <!-- the category field should be set for all patterns -->
+    <set>
+     <field>
+       <name>category</name>
+       <value>user.login</value>
+       <type>string</type>
+     </field>
+
+     <field>
+       <name>loginevent</name>
+       <value>true</value>
+       <type>boolean</type>
+     </field>
+    </set>
+
+    <testcase>
+      <field>
+        <name>SourceName</name>
+        <value>sshd</value>
+        <type>string</type>
+      </field>
+       
+      <field>
+        <name>Message</name>
+        <value>pam_unix(ssh:session): session opened for user root by root(uid=0)</value>
+        <type>string</type>
+      </field>
+
+      <capturedvalue>
+        <name>session_name</name>
+        <value>ssh</value>
+        <type>string</type>
+      </capturedvalue>
+      <capturedvalue>
+        <name>user_name</name>
+        <value>root</value>
+        <type>string</type>
+      </capturedvalue>
+      <capturedvalue>
+        <name>by_user_name</name>
+        <value>root</value>
+        <type>string</type>
+      </capturedvalue>
+      <capturedvalue>
+        <name>by_user_id</name>
+        <value>0</value>
+        <type>integer</type>
+      </capturedvalue>
+    </testcase>
+   </pattern>
+
+
+   <pattern>
+    <!-- id comes from the database after export -->
+    <id>42</id>
+
+    <!-- patterns are matched for fields. All 'match' conditions must be true for a given
+         event, ie. they are 'and'-ed -->
+    <matchfield>
+     <!-- name of the field containing the string to match on -->
+     <name>application</name>
+     <!-- match can be exact or regexp -->
+     <type>exact</type>
+     <value>sshd</value>
+    </matchfield>
+
+    <matchfield>
+     <name>message</name>
+     <!-- match can be exact or regexp
+          For regexp perl compatible regexp is to be used.
+          The given expression will be matched from the start of the subject, ie as if ^ was
+          specified at the beginning of regexp. -->
+     <type>regexp</type>
+     <value>user (\S+) logged in from (\S+)</value>
+     <capturedfield>
+	<name>user_name</name>
+	<type>string</type>
+     </capturedfield>
+     <capturedfield>
+	<name>from_host</name>
+        <type>string</type>
+     </capturedfield>
+    </matchfield>
+
+    <set>
+     <field>
+       <name>category</name>
+       <value>user.login</value>
+       <type>string</type>
+     </field>
+
+     <field>
+       <name>loginevent</name>
+       <value>true</value>
+       <type>boolean</type>
+     </field>
+    </set>
+
+    <testcase>
+      <field>
+        <name>application</name>
+        <value>sshd</value>
+        <type>string</type>
+      </field>
+       
+      <field>
+        <name>message</name>
+        <value>user joe logged in from somehost</value>
+        <type>string</type>
+      </field>
+
+      <capturedvalue>
+        <name>user_name</name>
+        <value>joe</value>
+        <type>string</type>
+      </capturedvalue>
+      <capturedvalue>
+        <name>from_host</name>
+        <value>somehost</value>
+        <type>string</type>
+      </capturedvalue>
+    </testcase>
+   </pattern>
+
+ </group>
+
+</patterndb>

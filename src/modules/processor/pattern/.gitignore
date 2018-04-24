@@ -1,0 +1,9 @@
+.libs
+*.o
+*.lo
+*.la
+.libs
+.deps
+Makefile
+Makefile.in
+patterndb_parser.c

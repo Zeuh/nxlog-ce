@@ -1,0 +1,10 @@
+.libs
+*.o
+*.lo
+*.la
+Makefile
+Makefile.in
+.deps
+.libs
+expr-xm_multiline-funcproc.c
+expr-xm_multiline-funcproc.h

@@ -1,0 +1,9 @@
+.libs
+*.o
+*.lo
+*.la
+.libs
+.deps
+Makefile.in
+Makefile
+expr-xm_csv-funcproc.[ch]

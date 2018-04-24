@@ -1,0 +1,9 @@
+.libs
+*.o
+*.lo
+*.la
+.deps
+Makefile
+Makefile.in
+expr-im_file-funcproc.h
+expr-im_file-funcproc.c

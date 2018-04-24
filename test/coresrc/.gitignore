@@ -1,0 +1,10 @@
+.libs
+*.o
+*.lo
+*.la
+Makefile.in
+Makefile
+.deps
+.libs
+event
+exception_test

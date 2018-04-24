@@ -1,0 +1,10 @@
+.libs
+*.o
+*.lo
+*.la
+.deps
+.libs
+Makefile
+Makefile.in
+expr-om_ssl-funcproc.c
+expr-om_ssl-funcproc.h

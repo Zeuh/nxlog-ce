@@ -1,0 +1,9 @@
+.libs
+*.o
+*.lo
+*.la
+Makefile
+Makefile.in
+config-example-*.xml
+stmnt-example-*.xml
+stamp-examples
