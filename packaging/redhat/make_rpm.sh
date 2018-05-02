@@ -16,15 +16,14 @@ done
 
 
 if test x$SPEC_FILE = 'x'; then
-    SPEC_FILE="$NAME.spec.$DISTRO.in"
+    SPEC_FILE="$NAME.spec"
 fi
 RPM_SPEC="$TOPDIR/SPECS/$SPEC_FILE"
 
 cp ../../../nxlog-*.tar.gz $TOPDIR/SOURCES/
-cat $SPEC_FILE | sed s/@VERSION@/$VERSION/ > $SPEC_FILE
-cp $SPEC_FILE $RPM_SPEC
+cat $SPEC_FILE | sed s/@VERSION@/$VERSION/ > $RPM_SPEC
 cd "$TOPDIR/SPECS/"
-rpmbuild -bb --define="_topdir $TOPDIR" --define="_tmppath $TOPDIR/tmp" --buildroot=$TOPDIR/BUILD/$NAME-root $SPEC_FILE
+rpmbuild -bb --define="_topdir $TOPDIR" --define="_tmppath $TOPDIR/tmp" --buildroot=$TOPDIR/BUILD/$NAME-root $RPM_SPEC
 
 
 #echo "Cleaning up tempfiles"
