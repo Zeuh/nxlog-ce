@@ -8,8 +8,6 @@ changelog_DATA = ChangeLog.txt
 changelogdir = $(docdir)
 
 EXTRA_DIST = autogen.sh libtool svn_version.txt version.sh VERSION $(changelog_DATA) LICENSE LICENSE.pdf $(wildcard parsers/*.conf) \
-             packaging/aix/nxlog.spec \
-             packaging/aix/init \
              packaging/debian/changelog.skel \
 	     packaging/debian/compat \
 	     $(wildcard packaging/debian/control.*) \
@@ -25,15 +23,7 @@ EXTRA_DIST = autogen.sh libtool svn_version.txt version.sh VERSION $(changelog_D
 	     packaging/debian/postrm \
 	     packaging/debian/rules \
 	     packaging/debian/source/format \
-             packaging/macosx/buildpkg.sh \
-             packaging/macosx/nxlog.conf \
-	     packaging/redhat/nxlog.spec \
-	     packaging/redhat/nxlog.spec.RHEL5 \
+	     $(wildcard packaging/redhat/nxlog.spec.*) \
 	     packaging/redhat/nxlog.conf \
 	     packaging/redhat/init \
-	     packaging/redhat/make_rpm.sh \
-	     packaging/solaris/pkginfo \
-	     packaging/solaris/prototype \
-	     packaging/suse/nxlog.spec.SLES11 \
-	     packaging/suse/README \
-	     packaging/suse/init
+	     packaging/redhat/make_rpm.sh
