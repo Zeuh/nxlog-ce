@@ -1,10 +1,11 @@
 #!/bin/bash
 
 NAME=nxlog
-TOPDIR=`pwd`/rpmbuild
-#rm -rf $TOPDIR
+VERSION=`ls -d nxlog-ce-*.*.*.tar.gz | head -n 1 | sed 's/nxlog-ce-\(.*\).tar.gz/\1/'`
+DISTRO=RHEL`cut -d. -f1 /etc/redhat-release | rev | cut -d' ' -f1`
 
-VERSION=`ls -d ../../../nxlog-ce-*.*.*.tar.gz | head -n 1 | sed 's/nxlog-ce-\(.*\).tar.gz/\1/'`
+cd nxlog-*/packaging/redhat
+TOPDIR=`pwd`/rpmbuild
 
 MKDIRLIST="$TOPDIR/BUILD/$NAME-root $TOPDIR/RPMS $TOPDIR/SOURCES $TOPDIR/SPECS $TOPDIR/SRPMS"
 
@@ -13,7 +14,6 @@ do
 	mkdir -p $dirn
 done
 
-DISTRO=RHEL`cut -d. -f1 /etc/redhat-release | rev | cut -d' ' -f1`
 
 if test x$SPEC_FILE = 'x'; then
     SPEC_FILE="$NAME.spec.$DISTRO.in"
