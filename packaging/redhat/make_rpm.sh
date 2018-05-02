@@ -4,7 +4,7 @@ NAME=nxlog
 TOPDIR=`pwd`/rpmbuild
 #rm -rf $TOPDIR
 
-VERSION=`ls -d nxlog-ce-*.*.*.tar.gz | head -n 1 | sed 's/nxlog-ce-\(.*\).tar.gz/\1/'`
+VERSION=`ls -d ../../../nxlog-ce-*.*.*.tar.gz | head -n 1 | sed 's/nxlog-ce-\(.*\).tar.gz/\1/'`
 
 MKDIRLIST="$TOPDIR/BUILD/$NAME-root $TOPDIR/RPMS $TOPDIR/SOURCES $TOPDIR/SPECS $TOPDIR/SRPMS"
 
