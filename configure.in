@@ -434,8 +434,6 @@ AC_OUTPUT(Makefile
 	        src/modules/extension/perl/Makefile
 			src/modules/extension/wtmp/Makefile
 	   src/utils/Makefile
-	   packaging/redhat/nxlog.spec
-	   packaging/redhat/nxlog.spec.RHEL5
 	)
 
 #echo ----------------------------------------------------------
