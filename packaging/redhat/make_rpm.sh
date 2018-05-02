@@ -11,9 +11,10 @@ do
 	mkdir -p $dirn
 done
 
+DISTRO=RHEL`cut -d. -f1 /etc/redhat-release | rev | cut -d' ' -f1`
 
 if test x$SPEC_FILE = 'x'; then
-    SPEC_FILE="$NAME.spec"
+    SPEC_FILE="$NAME.spec.$DISTRO.in"
 fi
 RPM_SPEC="$TOPDIR/SPECS/$SPEC_FILE"
 
