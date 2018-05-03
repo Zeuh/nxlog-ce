@@ -1,17 +1,17 @@
-#%define debug_package 1
+# install  redhat-rpm-config for debuginfo package 
 
 Summary:	nxlog is a modular, multi-threaded, high-performance log management solution
 Name:		nxlog-ce
-Version:	2.4.1054
+Version:	@VERSION@
 Release:	1
 License:	NXLog Public License
 Group:		System Environment/Daemons
 Source:		nxlog-ce-%{version}.tar.gz
 Vendor:         NXLog Ltd
 URL:		http://nxlog.org
-BuildRequires:	libapr1-devel pcre-devel openssl-devel libdbi-devel libpcap-devel libexpat-devel openssl-devel gcc libtool glibc-devel libgcc perl
+BuildRequires:	apr-devel pcre-devel openssl-devel libdbi-devel libcap-devel expat-devel openssl-devel gcc libtool glibc-devel libgcc perl perl-ExtUtils-Embed rpm-build tar make which
 Prereq(post,preun):	/sbin/install-info
-Requires(pre):	shadow-utils, dialog, libapr1 >= 1.2, libdbi0 >= 0.8.1, openssl, pcre, expat, zlib
+Requires(pre):	shadow-utils, apr >= 1.2, libdbi >= 0.8.1, openssl, pcre, expat, zlib
 #BuildArchitectures:	x86_64
 BuildRoot:	%{_tmppath}/%{name}-root
 Conflicts:	nxlog-ce < %{version}
@@ -45,14 +45,14 @@ strip $RPM_BUILD_ROOT/usr/libexec/nxlog/modules/output/*
 strip $RPM_BUILD_ROOT/usr/bin/*
 
 install -d -m 755 $RPM_BUILD_ROOT/etc/init.d
-install -m 755 packaging/suse/init $RPM_BUILD_ROOT/etc/init.d/nxlog
+install -m 755 packaging/redhat/init $RPM_BUILD_ROOT/etc/init.d/nxlog
 
 install -d -m 1770 $RPM_BUILD_ROOT/var/run/nxlog
 install -d -m 0770 $RPM_BUILD_ROOT/var/lib/nxlog/cert
 install -d -m 0770 $RPM_BUILD_ROOT/var/spool/nxlog
 install -d -m 0770 $RPM_BUILD_ROOT/var/log/nxlog
 install -d -m 0775 $RPM_BUILD_ROOT/etc
-install -m 664 packaging/suse/nxlog.conf $RPM_BUILD_ROOT/etc/nxlog.conf
+install -m 664 packaging/redhat/nxlog.conf $RPM_BUILD_ROOT/etc/nxlog.conf
 
 %clean
 
@@ -64,7 +64,7 @@ install -m 664 packaging/suse/nxlog.conf $RPM_BUILD_ROOT/etc/nxlog.conf
 /usr/libexec/nxlog/modules/*
 /usr/share/doc/nxlog-ce/*
 /usr/share/nxlog-ce/*
-/usr/lib/perl5/vendor_perl/5.10.0/Log/Nxlog.pm
+/usr/share/perl5/vendor_perl/Log/Nxlog.pm
 %config /etc/init.d/nxlog
 %config /etc/nxlog.conf
 
@@ -107,5 +107,23 @@ if [ $1 = 0 ]; then
     rm -f /etc/rc.d/rc?.d/???nxlog
   fi
 fi
+
+%postun
+# check if this is an upgrade of the package
+if [ "$1" -ge 1 ]; then
+  # Restart (full stop and start in case of shared object changes) if currently running.
+  if [ -x /sbin/service ]; then
+      if /sbin/service nxlog status >/dev/null 2>&1; then
+        /sbin/service nxlog stop >/dev/null 2>&1
+        /sbin/service nxlog start >/dev/null 2>&1
+      fi
+  else
+      if /etc/init.d/nxlog status >/dev/null 2>&1; then
+          /etc/init.d/nxlog stop >/dev/null 2>&1
+          /etc/init.d/nxlog start >/dev/null 2>&1
+      fi
+  fi
+fi
+
 %changelog
 
