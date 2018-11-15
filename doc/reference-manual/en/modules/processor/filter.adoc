@@ -1,4 +1,6 @@
+:module: pm_filter
 [[pm_filter]]
+[desc="Discards events that match the specified condition"]
 ==== Filter (pm_filter)
 
 This is a simple module which forwards log messages if the specified
@@ -18,6 +20,8 @@ specified regular expression.
 include::../../../config-examples/drop.stmnt[]
 ----
 ====
+
+include::../see_modules_by_pkg.adoc[]
 
 [[pm_filter_config]]
 ===== Configuration

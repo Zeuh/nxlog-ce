@@ -1,5 +1,7 @@
+:module: xm_multiline
 [[xm_multiline]]
-==== Multi-Line Message Parser (xm_multiline)
+[desc="Parses log messages that span multiple lines"]
+==== Multi-Line Parser (xm_multiline)
 
 This module can be used for parsing log messages that span multiple lines. All
 lines in an event are joined to form a single {productName} event record,
@@ -16,6 +18,8 @@ WARNING: UDP is treated as a single source and all logs are processed under
          the same context. It is therefore not recommended to use this module
          with <<im_udp,im_udp>> if messages will be received by multiple UDP
          senders (such as Syslog).
+
+include::../see_modules_by_pkg.adoc[]
 
 [[xm_multiline_config]]
 ===== Configuration

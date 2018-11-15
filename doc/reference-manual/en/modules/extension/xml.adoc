@@ -1,9 +1,13 @@
+:module: xm_xml
 [[xm_xml]]
+[desc="Parses and generates log data in XML format"]
 ==== XML (xm_xml)
 
 This module provides functions and procedures for working with data
 formatted as Extensible Markup Language (XML). It can convert log
 messages to XML format and can parse XML into <<lang_fields,fields>>.
+
+include::../see_modules_by_pkg.adoc[]
 
 [[xm_xml_config]]
 ===== Configuration

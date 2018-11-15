@@ -1,4 +1,6 @@
+:module: im_mark
 [[im_mark]]
+[desc="Generates mark messages periodically"]
 ==== Mark (im_mark)
 
 Mark messages are used to indicate periodic activity to assure that
@@ -19,6 +21,8 @@ NOTE: The functionality of the _im_mark_ module can be also achieved
       which would insert the messages via the
       <<im_internal,im_internal>> module into a route. Using a single
       module for this task can simplify configuration.
+
+include::../see_modules_by_pkg.adoc[]
 
 [[im_mark_config]]
 ===== Configuration

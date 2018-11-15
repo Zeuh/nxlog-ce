@@ -1,5 +1,7 @@
+:module: im_file
 [[im_file]]
-==== File (im_file)
+[desc="Reads log messages from files"]
+==== Files (im_file)
 
 This module can be used to read log messages from files. The file
 position can be persistently saved across restarts in order to avoid
@@ -26,6 +28,8 @@ NOTE: The module needs to scan the directory content for wildcarded
       files out of the monitored directory either using the built-in
       log rotation capabilities of {productName} or with external
       tools.
+
+include::../see_modules_by_pkg.adoc[]
 
 [[im_file_config]]
 ===== Configuration

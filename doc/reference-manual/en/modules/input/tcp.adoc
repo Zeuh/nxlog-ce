@@ -1,4 +1,6 @@
+:module: im_tcp
 [[im_tcp]]
+[desc="Accepts log data over TCP connections"]
 ==== TCP (im_tcp)
 
 This module accepts TCP connections on the configured address and
@@ -9,6 +11,8 @@ instead.
 
 NOTE: This module provides no access control. Firewall rules can be
       used to deny connections from certain hosts.
+
+include::../see_modules_by_pkg.adoc[]
 
 [[im_tcp_config]]
 ===== Configuration

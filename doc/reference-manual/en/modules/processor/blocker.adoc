@@ -1,4 +1,6 @@
+:module: pm_blocker
 [[pm_blocker]]
+[desc="Allows log processing to be paused and resumed"]
 ==== Blocker (pm_blocker)
 
 This module blocks log messages and can be used to simulate a blocked
@@ -11,6 +13,9 @@ testing. See the examples below. When the module starts, the blocking
 mode is disabled by default (it operates like <<pm_null,pm_null>>
 would).
 
+include::../see_modules_by_pkg.adoc[]
+
+[[pm_blocker_config]]
 ===== Configuration
 
 The _pm_blocker_ module accepts only the <<config_module_common,common

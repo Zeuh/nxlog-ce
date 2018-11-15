@@ -1,5 +1,6 @@
 :module: xm_kvp
 [[xm_kvp]]
+[desc="Parses and generates data formatted as key-value pairs"]
 ==== Key-Value Pairs (xm_kvp)
 
 This module provides functions and procedures for processing data
@@ -32,6 +33,8 @@ NOTE: It is possible to use more than one _xm_kvp_ module instance with
       the same time. For this reason, functions and procedures
       exported by the module are public and must be referenced by the
       module instance name.
+
+include::../see_modules_by_pkg.adoc[]
 
 [[xm_kvp_config]]
 ===== Configuration

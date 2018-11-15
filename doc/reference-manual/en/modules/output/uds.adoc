@@ -1,5 +1,7 @@
+:module: om_uds
 [[om_uds]]
-==== UDS (om_uds)
+[desc="Writes log messages to a local Unix domain socket"]
+==== Unix Domain Sockets (om_uds)
 
 This module allows log messages to be sent to a Unix domain socket.
 Unix systems traditionally have a /dev/log or similar socket used by
@@ -10,6 +12,8 @@ socket.
 
 NOTE: This module supports SOCK_DGRAM type sockets only. SOCK_STREAM
       type sockets may be supported in the future.
+
+include::../see_modules_by_pkg.adoc[]
 
 [[om_uds_config]]
 ===== Configuration

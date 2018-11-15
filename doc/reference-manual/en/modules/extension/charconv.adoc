@@ -1,9 +1,13 @@
+:module: xm_charconv
 [[xm_charconv]]
+[desc="Provides tools for converting strings between character sets"]
 ==== Character Set Conversion (xm_charconv)
 
 This module provides tools for converting strings between different character
 sets (codepages). All the encodings available to _iconv_ are supported. See
 `iconv -l` for a list of encoding names.
+
+include::../see_modules_by_pkg.adoc[]
 
 [[xm_charconv_config]]
 ===== Configuration

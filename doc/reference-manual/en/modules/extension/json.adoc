@@ -1,4 +1,6 @@
+:module: xm_json
 [[xm_json]]
+[desc="Parses and generates log data in JSON format"]
 ==== JSON (xm_json)
 
 This module provides functions and procedures for processing data
@@ -9,6 +11,8 @@ define a type for datetime values so these are represented as JSON
 strings. The JSON parser in _xm_json_ can automatically detect datetime
 values, so it is not necessary to explicitly use
 <<core_func_parsedate,parsedate()>>.
+
+include::../see_modules_by_pkg.adoc[]
 
 [[xm_json_config]]
 ===== Configuration

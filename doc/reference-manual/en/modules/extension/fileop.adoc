@@ -1,4 +1,6 @@
+:module: xm_fileop
 [[xm_fileop]]
+[desc="Provides tools for manipulating files and implementing retention policies"]
 ==== File Operations (xm_fileop)
 
 This module provides functions and procedures to manipulate files.
@@ -13,6 +15,8 @@ including:
 NOTE: Rotating, renaming, or removing the file written by
       <<om_file,om_file>> is also supported with the help of the
       _om_file_ <<om_file_proc_reopen,reopen()>> procedure.
+
+include::../see_modules_by_pkg.adoc[]
 
 [[xm_fileop_config]]
 ===== Configuration

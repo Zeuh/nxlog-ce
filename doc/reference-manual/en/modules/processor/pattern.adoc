@@ -1,4 +1,6 @@
+:module: pm_pattern
 [[pm_pattern]]
+[desc="Performs efficient pattern matching with an XML pattern database file"]
 ==== Pattern Matcher (pm_pattern)
 
 This module makes it possible to execute pattern matching with a
@@ -67,6 +69,8 @@ arrays.
 For a strictly linearly executing pattern matcher, see the
 <<config_module_exec,Exec>> directive.
 ====
+
+include::../see_modules_by_pkg.adoc[]
 
 [[pm_pattern_config]]
 ===== Configuration

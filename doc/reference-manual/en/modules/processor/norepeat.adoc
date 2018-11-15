@@ -1,5 +1,7 @@
+:module: pm_norepeat
 [[pm_norepeat]]
-==== Message De-Duplicator (pm_norepeat)
+[desc="Discards duplicate events and adds \"last message repeated n times\""]
+==== De-Duplicator (pm_norepeat)
 
 This module can be used to filter out repeating messages. Like Syslog
 daemons, this module checks the previous message against the
@@ -7,6 +9,8 @@ current. If they match, the current message is dropped. The module
 waits one second for duplicated messages to arrive. If duplicates are
 detected, the first message is forwarded, the rest are dropped, and a
 message containing "last message repeated n times" is sent instead.
+
+include::../see_modules_by_pkg.adoc[]
 
 [[pm_norepeat_config]]
 ===== Configuration

@@ -1,4 +1,6 @@
+:module: om_blocker
 [[om_blocker]]
+[desc="Blocks log processing for testing purposes"]
 ==== Blocker (om_blocker)
 
 This module is mostly for testing purposes. It will block log messages
@@ -8,6 +10,8 @@ problem.
 
 The <<core_proc_sleep,sleep()>> procedure can also be used for testing
 by simulating log message delays.
+
+include::../see_modules_by_pkg.adoc[]
 
 [[om_blocker_config]]
 ===== Configuration

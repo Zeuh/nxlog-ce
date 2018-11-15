@@ -1,5 +1,7 @@
+:module: im_uds
 [[im_uds]]
-==== Unix Domain Socket (im_uds)
+[desc="Receives log messages over a local Unix domain socket"]
+==== Unix Domain Sockets (im_uds)
 
 This module allows log messages to be received over a Unix domain
 socket. Unix systems traditionally have a /dev/log or similar socket
@@ -19,6 +21,8 @@ NOTE: It is recommended to disable
 For parsing Syslog messages, see the <<pm_transformer,pm_transformer>>
 module or the <<xm_syslog_proc_to_syslog_bsd,parse_syslog_bsd()>>
 procedure of <<xm_syslog,xm_syslog>>.
+
+include::../see_modules_by_pkg.adoc[]
 
 [[im_uds_config]]
 ===== Configuration

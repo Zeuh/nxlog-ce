@@ -109,7 +109,7 @@ sub dump_functions
     {
 	print OUT "[[" . $module . "_funcs]]\n" .
               "===== Functions\n\n" .
-              "The following functions are exported by $module.\n\n";
+              "The following functions are exported by \_$module\_.\n\n";
 
 	my %defines;
 
@@ -161,7 +161,7 @@ sub dump_procedures
     {
 	print OUT "[[" . $module . "_procs]]\n" .
 	          "===== Procedures\n\n" .
-              "The following procedures are exported by $module.\n\n";
+              "The following procedures are exported by \_$module\_.\n\n";
 
 	my %defines;
 

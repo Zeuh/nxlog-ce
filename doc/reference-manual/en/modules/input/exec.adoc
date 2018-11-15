@@ -1,5 +1,7 @@
+:module: im_exec
 [[im_exec]]
-==== Program (im_exec)
+[desc="Executes a program or script and reads log data from standard output"]
+==== External Programs (im_exec)
 
 This module will execute a program or script on startup and read its
 standard output. It can be used to easily integrate with exotic log
@@ -11,6 +13,8 @@ WARNING: If you are using a Perl script, consider
          might not receive data immediately due to Perl's internal
          buffering. See the http://perldoc.perl.org/perlvar.html[Perl language
          reference] for more information about `$|`.
+
+include::../see_modules_by_pkg.adoc[]
 
 [[im_exec_config]]
 ===== Configuration

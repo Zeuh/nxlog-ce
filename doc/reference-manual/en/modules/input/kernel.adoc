@@ -1,4 +1,6 @@
+:module: im_kernel
 [[im_kernel]]
+[desc="Reads messages from the kernel log buffer on Linux, BSD, or macOS"]
 ==== Kernel (im_kernel)
 
 This module can collect kernel log messages from the kernel log
@@ -31,6 +33,9 @@ parsed with the _xm_syslog_
 <<xm_syslog_proc_parse_syslog_bsd,parse_syslog_bsd()>> procedure, and the
 timestamp and hostname fields will be added by {productName}.
 
+include::../see_modules_by_pkg.adoc[]
+
+[[im_kernel_config]]
 ===== Configuration
 
 The _im_kernel_ module accepts only the <<config_module_common,common

@@ -1,4 +1,6 @@
+:module: im_udp
 [[im_udp]]
+[desc="Accepts log data via UDP datagrams"]
 ==== UDP (im_udp)
 
 This module accepts UDP datagrams on the configured address and
@@ -7,26 +9,26 @@ described in RFC 3164, so this module can be particularly useful to
 receive such messages from older devices which do not support other
 transports.
 
+WARNING: UDP is an unreliable transport protocol, and does not guarantee
+         delivery. Messages may not be received or may be truncated. It is
+         recommended to use the <<im_tcp,TCP>> or <<im_ssl,SSL>> transport
+         modules instead, if possible.
+
+To reduce the likelihood of message loss, consider:
+
+* increasing the socket buffer size with <<im_udp_config_sockbufsize>>,
+* raising the route priority by setting the <<config_route_priority>>
+  directive (to a low number such as 1), and
+* adding a <<pm_buffer>> instance.
+
 NOTE: This module provides no access control. Firewall rules can be
       used to drop log events from certain hosts.
-
-[NOTE]
-====
-UDP packets can be dropped by the operating system because the
-protocol does not guarantee reliable message delivery. It is
-recommended to use the <<im_tcp,TCP>> or <<im_ssl,SSL>> transport
-modules instead if message loss is a concern.
-
-Though {productName} was designed to minimize message loss even in the
-case of UDP, adjusting the kernel buffers may reduce the likelihood of
-UDP message loss on a loaded system. The
-<<config_route_priority,Priority>> directive in the Route block can
-also help in this situation.
-====
 
 For parsing Syslog messages, see the <<pm_transformer,pm_transformer>>
 module or the <<xm_syslog_proc_to_syslog_bsd,parse_syslog_bsd()>>
 procedure of <<xm_syslog,xm_syslog>>.
+
+include::../see_modules_by_pkg.adoc[]
 
 [[im_udp_config]]
 ===== Configuration
@@ -44,7 +46,7 @@ Port:: The module will listen for incoming connections on this port
 
 '''
 
-[[im_udp_config_sockbufsize]]
+[[im_udp_config_sockbufsize,SockBufSize]]
 SockBufSize:: This optional directive sets the socket buffer size
   (SO_RCVBUF) to the value specified. If not set, the operating system
   defaults are used. If UDP packet loss is occurring at the kernel

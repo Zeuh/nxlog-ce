@@ -43,7 +43,7 @@ if ( $module eq "core" )
 
 print OUT "[[" . $module . "_fields]]\n" . $section_level .
 "==== Fields\n\n" .
-"The following fields are used by $module.\n";
+"The following fields are used by \_$module\_.\n";
 
 my $extra = $hash->{extra}{$lang};
 if ( ! defined($extra) )

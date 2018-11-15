@@ -1,4 +1,6 @@
+:module: om_dbi
 [[om_dbi]]
+[desc="Sends log data to an external database with the libdbi library"]
 ==== DBI (om_dbi)
 
 The _om_dbi_ module allows NXLog to store log data in external
@@ -15,6 +17,8 @@ NOTE: The <<im_dbi,im_dbi>> and _om_dbi_ modules support GNU/Linux only
       Windows (available only in {productNameEE}).
 
 include::../input/dbi.adoc[tag=driver-pkgs]
+
+include::../see_modules_by_pkg.adoc[]
 
 [[om_dbi_config]]
 ===== Configuration

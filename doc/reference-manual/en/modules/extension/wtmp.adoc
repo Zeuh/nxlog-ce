@@ -1,4 +1,6 @@
+:module: xm_wtmp
 [[xm_wtmp]]
+[desc="Registers an InputType for parsing binary wtmp files"]
 ==== WTMP (xm_wtmp)
 
 This module provides a parser function to process binary wtmp
@@ -6,6 +8,8 @@ files. The module registers a parser function using the name of the
 extension module instance. This parser can be used as a parameter for
 the <<config_inputtype,InputType>> directive in input modules such as
 <<im_file,im_file>>.
+
+include::../see_modules_by_pkg.adoc[]
 
 [[xm_wtmp_config]]
 ===== Configuration

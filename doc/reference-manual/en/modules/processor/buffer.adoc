@@ -1,4 +1,6 @@
-[[pm_buffer]]
+:module: pm_buffer
+[[pm_buffer,pm_buffer]]
+[desc="Implements disk- and memory-based buffering for log data"]
 ==== Buffer (pm_buffer)
 
 Messages received over UDP may be dropped by the operating system if
@@ -27,6 +29,8 @@ NOTE: Using _pm_buffer_ is only recommended when there is a chance of
       the _pm_buffer_ module unless log rotation is used. During a
       rotation, there is a possibility of dropping some data while the
       output module (<<im_tcp,im_tcp>>, for example) is being blocked.
+
+include::../see_modules_by_pkg.adoc[]
 
 [[pm_buffer_config]]
 ===== Configuration
