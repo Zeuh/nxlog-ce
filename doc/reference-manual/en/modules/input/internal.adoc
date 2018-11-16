@@ -1,4 +1,6 @@
+:module: im_internal
 [[im_internal]]
+[desc="Provides {productName}'s internal logs as an input source"]
 ==== Internal (im_internal)
 
 {productName} produces its own logs about its operations, including
@@ -34,6 +36,9 @@ NOTE: If internal messages are required in Syslog format, they must be
       <<im_internal_field_raw_event,$raw_event>> field is not
       generated in Syslog format.
 
+include::../see_modules_by_pkg.adoc[]
+
+[[im_internal_config]]
 ===== Configuration
 
 The _im_internal_ module accepts only the <<config_module_common,common

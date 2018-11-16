@@ -1,4 +1,6 @@
+:module: om_udp
 [[om_udp]]
+[desc="Sends log data via UDP datagrams"]
 ==== UDP (om_udp)
 
 This module sends log messages as UDP datagrams to the address and
@@ -6,6 +8,8 @@ port specified. UDP is the transport protocol of the legacy BSD Syslog
 standard as described in RFC 3164, so this module can be particularly
 useful to send messages to devices or Syslog daemons which do not
 support other transports.
+
+include::../see_modules_by_pkg.adoc[]
 
 [[om_udp_config]]
 ===== Configuration

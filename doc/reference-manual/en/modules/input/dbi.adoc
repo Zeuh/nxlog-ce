@@ -1,4 +1,6 @@
+:module: im_dbi
 [[im_dbi]]
+[desc="Collects log data from an external database with the libdbi library"]
 ==== DBI (im_dbi)
 
 The _im_dbi_ module allows {productName} to pull log data from external
@@ -25,6 +27,8 @@ NOTE: libdbi needs <<im_dbi_config_driver,drivers>> to access the
       return a libdbi driver initialization error.
 
 // end::driver-pkgs[]
+
+include::../see_modules_by_pkg.adoc[]
 
 [[im_dbi_config]]
 ===== Configuration

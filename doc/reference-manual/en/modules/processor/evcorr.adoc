@@ -1,4 +1,6 @@
+:module: pm_evcorr
 [[pm_evcorr]]
+[desc="Provides conditional execution based on correlation between events"]
 ==== Event Correlator (pm_evcorr)
 
 The _pm_evcorr_ module provides event correlation functionality in
@@ -38,6 +40,8 @@ context. There is a separate context storage for each correlation rule
 instance. For global contexts accessible from all rule instances, see
 <<lang_variables,module variables>> and <<lang_stat,statistical
 counters>>.
+
+include::../see_modules_by_pkg.adoc[]
 
 [[pm_evcorr_config]]
 ===== Configuration

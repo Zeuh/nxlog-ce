@@ -1,5 +1,6 @@
 :module: xm_syslog
 [[xm_syslog]]
+[desc="Parses and generates log data in the various Syslog formats"]
 ==== Syslog (xm_syslog)
 
 This module provides support for the legacy BSD Syslog protocol as
@@ -56,11 +57,11 @@ NOTE: The <<pm_transformer,pm_transformer>> module can also parse and
 Structured data in IETF Syslog messages is parsed and put into
 {productName} fields. The SD-ID will be prepended to the field name
 with a dot unless it is `NXLOG@XXXX`. Consider the following Syslog
-message (line break added):
+message:
 
+[source,log]
 ----
-<30>1 2011-12-04T21:16:10.000000+02:00 host app procid msgid \
-[exampleSDID@32473 eventSource="Application" eventID="1011"] Message part
+<30>1 2011-12-04T21:16:10.000000+02:00 host app procid msgid [exampleSDID@32473 eventSource="Application" eventID="1011"] Message part
 ----
 
 After this IETF-formatted Syslog message is parsed with
@@ -71,13 +72,15 @@ be the same as the SD-PARAM name. The two additional fields extracted
 from the structured data part of the following IETF Syslog message are
 `$eventID` and `$eventSource`:
 
+[source,log]
 ----
-<30>1 2011-12-04T21:16:10.000000+02:00 host app procid msgid \
-[NXLOG@32473 eventSource="Application" eventID="1011"] Message part
+<30>1 2011-12-04T21:16:10.000000+02:00 host app procid msgid [NXLOG@32473 eventSource="Application" eventID="1011"] Message part
 ----
 
 All fields in the structured data part are parsed as
 <<lang_type_string,strings>>.
+
+include::../see_modules_by_pkg.adoc[]
 
 [[xm_syslog_config]]
 ===== Configuration

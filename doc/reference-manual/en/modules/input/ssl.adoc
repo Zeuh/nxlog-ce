@@ -1,4 +1,6 @@
+:module: im_ssl
 [[im_ssl]]
+[desc="Accepts log data over SSL/TLS-secured connections"]
 ==== TLS/SSL (im_ssl)
 
 The _im_ssl_ module uses the OpenSSL library to provide an SSL/TLS
@@ -7,6 +9,8 @@ an SSL handshake is performed at connection time and the data is sent
 over a secure channel. Log messages transferred over plain TCP can be
 eavesdropped or even altered with a man-in-the-middle attack, while
 the _im_ssl_ module provides a secure log message transport.
+
+include::../see_modules_by_pkg.adoc[]
 
 [[im_ssl_config]]
 ===== Configuration

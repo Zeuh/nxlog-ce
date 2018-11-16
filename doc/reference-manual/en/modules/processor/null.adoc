@@ -1,4 +1,6 @@
+:module: pm_null
 [[pm_null]]
+[desc="Provides a dummy processor for testing, custom processing, or scheduled execution"]
 ==== Null (pm_null)
 
 This module does not do any special processing, so basically it does
@@ -9,3 +11,5 @@ The _pm_null_ module accepts only the <<config_module_common,common
 module directives>>.
 
 See <<xm_syslog_example2,this example>> for usage.
+
+include::../see_modules_by_pkg.adoc[]

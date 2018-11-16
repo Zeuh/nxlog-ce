@@ -1,5 +1,7 @@
+:module: pm_transformer
 [[pm_transformer]]
-==== Message Format Converter (pm_transformer)
+[desc="Converts between various event formats"]
+==== Format Converter (pm_transformer)
 
 The _pm_transformer_ module provides parsers for BSD Syslog, IETF
 Syslog, CSV, JSON, and XML formatted data and can also convert
@@ -8,6 +10,8 @@ provided by the following modules: <<xm_syslog,xm_syslog>>,
 <<xm_csv,xm_csv>>, <<xm_json,xm_json>>, and <<xm_xml,xm_xml>>. Using
 this module can be slightly faster than calling these procedures from
 an <<config_module_exec,Exec>> directive.
+
+include::../see_modules_by_pkg.adoc[]
 
 [[pm_transformer_config]]
 ===== Configuration

@@ -1,4 +1,6 @@
-[[modules_extension]]
+[[extension-modules]]
+[multipage-level=2]
+[desc="Modules that add extra capabilities to the {productName} language and cannot be used in a route"]
 === Extension Modules
 
 Extension modules do not process log messages directly, and for this
@@ -35,7 +37,9 @@ include::modules/extension/wtmp.adoc[]
 
 include::modules/extension/xml.adoc[]
 
-[[modules_input]]
+[[input-modules]]
+[multipage-level=2]
+[desc="Modules that implement log sources or inputs and are used at the beginning of a route"]
 === Input Modules
 
 Input modules are responsible for collecting event log data from
@@ -69,7 +73,9 @@ include::modules/input/udp.adoc[]
 
 include::modules/input/uds.adoc[]
 
-[[modules_processor]]
+[[processor-modules]]
+[multipage-level=2]
+[desc="Modules that can provide additional processing and are used in the middle of a route"]
 === Processor Modules
 
 Processor modules can be used to process log messages in the log
@@ -91,7 +97,9 @@ include::modules/processor/pattern.adoc[]
 
 include::modules/processor/transformer.adoc[]
 
-[[modules_output]]
+[[output-modules]]
+[multipage-level=2]
+[desc="Modules that implement outputs or destinations for log data and are used last in a route"]
 === Output Modules
 
 Output modules are responsible for writing event log data to various

@@ -1,5 +1,7 @@
+:module: xm_exec
 [[xm_exec]]
-==== External Program Execution (xm_exec)
+[desc="Supports execution of a program or script during processing"]
+==== External Programs (xm_exec)
 
 This module provides two procedures which make it possible to execute
 external scripts or programs. These two procedures are provided
@@ -14,6 +16,8 @@ NOTE: The <<im_exec,im_exec>> and <<om_exec,om_exec>> modules also
       pipe log message data, but are intended for multiple invocations
       (though data can be still passed to the executed script/program
       as command line arguments).
+
+include::../see_modules_by_pkg.adoc[]
 
 [[xm_exec_config]]
 ===== Configuration

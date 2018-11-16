@@ -1,4 +1,6 @@
+:module: xm_gelf
 [[xm_gelf]]
+[desc="Registers an OutputType for generating logs in Graylog Extended Log Format"]
 ==== GELF (xm_gelf)
 
 This module provides an output writer function which can be used to
@@ -51,6 +53,8 @@ Or, for <<om_tcp,om_tcp>>, use `GELF_TCP`:
 ----
 include::../../../config-examples/xm_gelf_intro.conf[lines=17..22]
 ----
+
+include::../see_modules_by_pkg.adoc[]
 
 [[xm_gelf_config]]
 ===== Configuration

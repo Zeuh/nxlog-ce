@@ -1,4 +1,6 @@
+:module: om_ssl
 [[om_ssl]]
+[desc="Sends log data over SSL/TLS-secured connections"]
 ==== TLS/SSL (om_ssl)
 
 The _om_ssl_ module uses the OpenSSL library to provide an SSL/TLS
@@ -8,6 +10,8 @@ received over a secure channel. Log messages transferred over plain
 TCP can be eavesdropped or even altered with a man-in-the-middle
 attack, while the _om_ssl_ module provides a secure log message
 transport.
+
+include::../see_modules_by_pkg.adoc[]
 
 [[om_ssl_config]]
 ===== Configuration

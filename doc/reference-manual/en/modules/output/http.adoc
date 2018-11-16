@@ -1,4 +1,6 @@
+:module: om_http
 [[om_http]]
+[desc="Sends log messages via HTTP or HTTPS connections"]
 ==== HTTP(s) (om_http)
 
 This module will connect to the specified <<om_http_config_url,URL>>
@@ -8,6 +10,8 @@ successful status code (200, 201, or 202). It will reconnect and retry
 the delivery if the remote has closed the connection or a timeout is
 exceeded while waiting for the response. This HTTP-level
 acknowledgment ensures that no messages are lost during transfer.
+
+include::../see_modules_by_pkg.adoc[]
 
 [[om_http_config]]
 ===== Configuration

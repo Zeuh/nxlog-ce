@@ -1,10 +1,12 @@
 :module: xm_csv
 [[xm_csv]]
-==== CSV (xm_csv)
+[desc="Parses and generates comma- and delimiter-separated data"]
+==== Delimiter-Separated Values (xm_csv)
 
 This module provides functions and procedures for working with data
 formatted as comma-separated values (CSV). CSV input can be parsed
 into <<lang_fields,fields>> and CSV output can be generated.
+Delimiters other than the comma can be used also.
 
 The <<pm_transformer,pm_transformer>> module provides a simple
 interface to parse and generate CSV format, but the _xm_csv_ module
@@ -16,6 +18,8 @@ NOTE: It is possible to use more than one _xm_csv_ module instance with
       the same time. For this reason, functions and procedures
       exported by the module are public and must be referenced by the
       module instance name.
+
+include::../see_modules_by_pkg.adoc[]
 
 [[xm_csv_config]]
 ===== Configuration

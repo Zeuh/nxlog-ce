@@ -8,6 +8,8 @@ include::attributes.adoc[]
 :copyright: Copyright © {author} {year}
 :revremark: {copyright}
 
+// tag::guide_include[]
+
 include::man_pages.adoc[leveloffset=+1]
 
 include::configuration.adoc[]
@@ -15,5 +17,7 @@ include::configuration.adoc[]
 include::language.adoc[]
 
 include::modules.adoc[leveloffset=-1]
+
+// end::guide_include[]
 
 // FIXME: manpages for nxlog, nxlog-processor, nxlog-stmnt-verifier

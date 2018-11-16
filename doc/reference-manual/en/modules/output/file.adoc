@@ -1,7 +1,11 @@
+:module: om_file
 [[om_file]]
-==== File (om_file)
+[desc="Writes log messages to files"]
+==== Files (om_file)
 
 This module can be used to write log messages to a file.
+
+include::../see_modules_by_pkg.adoc[]
 
 [[om_file_config]]
 ===== Configuration

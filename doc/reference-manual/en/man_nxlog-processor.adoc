@@ -39,13 +39,13 @@ include::man_nxlog.adoc[tag=linux_note]
 
 == FILES
 
-*/opt/nxlog/bin/nxlog-processor*:: The main NXLog-processor executable
+*/bin/nxlog-processor*:: The main NXLog-processor executable
 
 include::man_nxlog.adoc[tag=nxlog-stmnt-verifier]
 
-*/opt/nxlog/etc/nxlog.conf*:: The default configuration file
+*/etc/nxlog.conf*:: The default configuration file
 
-*/opt/nxlog/spool/nxlog/configcache.dat*:: This is the position cache file
+*/var/spool/nxlog/configcache.dat*:: This is the position cache file
   where positions are saved. To disable position caching, as may be desirable
   when using nxlog-processor, set the <<config_global_nocache,NoCache>>
   directive to TRUE.

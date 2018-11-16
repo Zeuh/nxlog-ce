@@ -1,4 +1,6 @@
+:module: om_tcp
 [[om_tcp]]
+[desc="Sends log data over TCP connections"]
 ==== TCP (om_tcp)
 
 This module initiates a TCP connection to a remote host and transfers
@@ -8,6 +10,8 @@ client connections and multiplexes data to all connected clients.
 The TCP transfer protocol provides more reliable log
 transmission than UDP. If security is a concern, consider using the
 <<om_ssl,om_ssl>> module instead.
+
+include::../see_modules_by_pkg.adoc[]
 
 [[om_tcp_config]]
 ===== Configuration

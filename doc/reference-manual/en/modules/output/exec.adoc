@@ -1,4 +1,6 @@
+:module: om_exec
 [[om_exec]]
+[desc="Executes a program or script and writes log data to standard input"]
 ==== Program (om_exec)
 
 This module will execute a program or script on startup and write
@@ -12,6 +14,8 @@ the pipe is closed.
 NOTE: The program or script is started when {productName} starts and
       must not exit until the module is stopped. To invoke a program
       or script for each log message, use <<xm_exec,xm_exec>> instead.
+
+include::../see_modules_by_pkg.adoc[]
 
 [[om_exec_config]]
 ===== Configuration

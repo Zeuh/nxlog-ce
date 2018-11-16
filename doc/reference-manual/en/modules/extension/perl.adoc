@@ -1,4 +1,6 @@
+:module: xm_perl
 [[xm_perl]]
+[desc="Provides a Perl API and supports calling a Perl subroutine during processing"]
 ==== Perl (xm_perl)
 
 // tag::about[]
@@ -13,12 +15,11 @@ process.
 
 // end::about[]
 
-While the <<lang,{ProductName} language>> is already a powerful
+While the <<ref-lang,{ProductName} language>> is already a powerful
 framework, it is not intended to be a fully featured programming
-language and does not provide lists, arrays, hashes and other features
+language and does not provide lists, arrays, hashes, and other features
 available in many high-level languages. With this module, Perl can be
-used to process event data via a built-in Perl interpreter. See also
-the <<im_perl,im_perl>> and <<om_perl,om_perl>> modules.
+used to process event data via a built-in Perl interpreter.
 
 The Perl interpreter is only loaded if the module is declared in the
 configuration. The module will parse the file specified in the
@@ -71,6 +72,8 @@ For the full {productName} Perl API, see the POD documentation in
 `Nxlog.pm`. The documentation can be read with `perldoc Log::Nxlog`.
 
 // end::pod[]
+
+include::../see_modules_by_pkg.adoc[]
 
 [[xm_perl_config]]
 ===== Configuration

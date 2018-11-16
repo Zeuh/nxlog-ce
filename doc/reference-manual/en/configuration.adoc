@@ -1,4 +1,5 @@
-[[config]]
+[[ref-config]]
+[desc="Directives and blocks available for configuring {productName}"]
 == Configuration
 
 An {productName} configuration consists of global directives, module
@@ -6,6 +7,16 @@ instances, and routes. The following sections list the core {productName}
 directives provided. Additional directives are provided at the module level.
 A valid configuration must contain at least one input module instance and at
 least one output module instance.
+
+A module instance name may contain letters, digits, periods (`.`), and
+underscores (`pass:[_]`). The first character in a module instance name must
+be a letter or an underscore. The corresponding regular expression is
+`[a-zA-Z_][a-zA-Z0-9._]*`.
+
+A route instance name may contain letters, digits, periods (`.`), and
+underscores (`pass:[_]`). The first character in a route instance name must be
+a letter, a digit, or an underscore. The corresponding regular expression is
+`[a-zA-Z0-9_][a-zA-Z0-9._]*`.
 
 === General Directives
 
@@ -47,12 +58,16 @@ NOTE: The <<config_global_spooldir,SpoolDir>> directive only takes
 This example includes a file relative to the directory {productName}
 is started from:
 
+.nxlog.conf
+[source,config]
 ----
 include modules/module1.conf
 ----
 
 This example includes all matching files and uses an absolute path:
 
+.nxlog.conf
+[source,config]
 ----
 include /etc/nxlog.d/*.conf
 ----
@@ -119,6 +134,10 @@ NoCache:: Some modules save data to a cache file which is persisted
   with <<nxlog-processor-8>> in offline mode. If
   this boolean directive is not specified, it defaults to FALSE
   (caching is enabled).
+  Note that many input modules, such as _im_file_, provide a
+  <<im_file_config_savepos,SavePos>> directive that can be used to disable the
+  position cache for a specific module instance. **SavePos** has no effect if
+  the cache is disabled globally with `NoCache TRUE`.
 
 [[config_global_nofreeonexit]]
 NoFreeOnExit:: This directive is for debugging. When set to TRUE,
@@ -223,8 +242,9 @@ configurations.
 FlowControl::
 +
 --
-This optional boolean directive specifies whether the module should use flow
-control. This can only be used in Input and Processor modules. By default,
+This optional boolean directive specifies whether the module instance should
+use flow control. *FlowControl* is only valid for Input and Processor
+modules. By default,
 *FlowControl* is TRUE (enabled). This module-level directive can be used to
 override the global <<config_global_flowcontrol,FlowControl>> directive.
 
@@ -246,11 +266,13 @@ make the data flow stall and log data will not be written into the local file
 either. With flow control disabled, {productName} will write log data to the
 file and will drop messages that cannot be forwarded over the network.
 
-WARNING: When using the <<im_uds,im_uds>> module to collect local Syslog
-         messages from the /dev/log Unix domain socket, *FlowControl* should
-         be disabled. Otherwise, if the corresponding Output queue becomes
-         full, the syslog() system call will block in any programs trying to
-         write to the system log and an unresponsive system may result.
+[WARNING]
+Suspending an <<im_udp,im_udp>> instance is ineffective, because UDP provides
+no receipt acknowledgement.
+Suspending an <<im_uds,im_uds>> instance when collecting local Syslog messages
+from the /dev/log Unix domain socket will cause the syslog() system call to
+block in any programs trying to write to the system log.
+It is generally recommended to disable flow control in these cases.
 --
 
 [[config_inputtype]]
@@ -265,7 +287,7 @@ modules: <<im_file,im_file>>, <<im_exec,im_exec>>, <<im_ssl,im_ssl>>,
 work by filling an input buffer with data read from the source. If the read
 operation was successful (there was data coming from the source), the module
 calls the specified callback function. If this is not explicitly specified,
-the module default will be used. Note that im_udp may only work properly if
+the module default will be used. Note that _im_udp_ may only work properly if
 log messages do not span multiple packets and are within the UDP message size
 limit. Otherwise the loss of a packet may lead to parsing errors.
 
@@ -361,11 +383,11 @@ include::../config-examples/outputtype.conf[tags=manual_include]
 ==== Exec
 
 The *Exec* directive/block contains <<lang_statements,statements>> in
-the <<lang,{productName} language>> which are executed when a module
+the <<ref-lang,{productName} language>> which are executed when a module
 receives a log message. This directive is available in all
-<<modules_input,input>>, <<modules_processor,processor>>, and
-<<modules_output,output>> modules.  It is not available in most
-<<modules_extension,extension>> modules because these do not handle
+<<input-modules,input>>, <<processor-modules,processor>>, and
+<<output-modules,output>> modules.  It is not available in most
+<<extension-modules,extension>> modules because these do not handle
 log messages directly (the <<xm_multiline,xm_multiline>> and
 <<xm_rewrite,xm_rewrite>> modules do provide *Exec* directives).
 
@@ -374,6 +396,8 @@ log messages directly (the <<xm_multiline,xm_multiline>> and
 This statement assigns a value to the `$Hostname` field in the event
 record.
 
+.nxlog.conf
+[source,config]
 ----
 include::../config-examples/exec.conf[lines=4]
 ----
@@ -388,6 +412,8 @@ backslash (`\`) character.
 This <<lang_statement_if,if>> statement uses line continuation to span
 multiple lines.
 
+.nxlog.conf
+[source,config]
 ----
 include::../config-examples/exec.conf[lines=6..9]
 ----
@@ -404,12 +430,16 @@ statements.
 ====
 This example shows two equivalent uses of the *Exec* directive.
 
+.nxlog.conf
+[source,config]
 ----
 include::../config-examples/exec.conf[lines=11..12]
 ----
 
 This produces identical behavior:
 
+.nxlog.conf
+[source,config]
 ----
 include::../config-examples/exec.conf[lines=14..15]
 ----
@@ -425,6 +455,8 @@ the backslash (`\`) character for line continuation.
 This example shows two equivalent uses of *Exec*, first as a
 _directive_, then as a _block_.
 
+.nxlog.conf
+[source,config]
 ----
 include::../config-examples/exec.conf[lines=11..12]
 ----
@@ -432,6 +464,7 @@ include::../config-examples/exec.conf[lines=11..12]
 The following *Exec* _block_ is equivalent. Notice the backslash (`\`)
 is omitted.
 
+.nxlog.conf
 [source,config]
 ----
 include::../config-examples/exec.conf[lines=20..23]
@@ -540,7 +573,7 @@ include::../config-examples/routes.conf[tags=manual_include]
 
 '''
 
-[[config_route_priority]]
+[[config_route_priority,Priority]]
 Priority::
 +
 --
