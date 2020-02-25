@@ -18,7 +18,6 @@ fi
 ./tester.pl modules/output/ssl/om_ssl.txt || FAILED="$FAILED om_ssl"
 ./tester.pl modules/output/tcp/om_tcp.txt || FAILED="$FAILED om_tcp"
 ./tester.pl modules/output/udp/om_udp.txt || FAILED="$FAILED om_udp (ignored)"
-./tester.pl modules/processor/filter/pm_filter.txt || FAILED="$FAILED pm_filter"
 ./tester.pl modules/processor/transformer/pm_transformer.txt || FAILED="$FAILED pm_transformer"
 ./tester.pl modules/processor/norepeat/pm_norepeat.txt || FAILED="$FAILED pm_norepeat"
 ./tester.pl modules/processor/pattern/pattern.txt || FAILED="$FAILED pm_pattern"

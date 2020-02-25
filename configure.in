@@ -401,7 +401,6 @@ AC_OUTPUT(Makefile
 	        src/modules/input/exec/Makefile
 	      src/modules/processor/Makefile
 	        src/modules/processor/null/Makefile
-	        src/modules/processor/filter/Makefile
 	        src/modules/processor/transformer/Makefile
 	        src/modules/processor/norepeat/Makefile
 	        src/modules/processor/buffer/Makefile
