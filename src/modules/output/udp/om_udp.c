@@ -361,7 +361,14 @@ static void om_udp_event(nx_module_t *module, nx_event_t *event)
 	    nx_module_start_self(module);
 	    break;
         case NX_EVENT_WRITE:
-	    om_udp_write(module);
+	    try
+	    {
+		om_udp_write(module);
+	    }
+	    catch(e)
+	    {
+		io_err_handler(module, &e);
+	    }
 	    break;
 	case NX_EVENT_DATA_AVAILABLE:
 	    try
