@@ -33,21 +33,21 @@ static nx_logdata_t* xm_wtmp_parser(struct utmp *u)
     raw_input_str = nx_string_create(tmpstr, (int) strlen(tmpstr));
 
     nx_logdata_set_string(logdata, "AccountName", u->ut_user);
-    nx_string_append(raw_input_str, "    ", 4);
-    nx_string_append(raw_input_str, u->ut_user, -1);
-    nx_string_append(raw_input_str, "    ", 4);
+    nx_string_append_throw(raw_input_str, "    ", 4);
+    nx_string_append_throw(raw_input_str, u->ut_user, -1);
+    nx_string_append_throw(raw_input_str, "    ", 4);
 
     if (strlen(u->ut_line) >= 3)
     {
         nx_logdata_set_string(logdata, "Device", u->ut_line);
-        nx_string_append(raw_input_str, u->ut_line, -1);
-        nx_string_append(raw_input_str, "    ", 4);
+        nx_string_append_throw(raw_input_str, u->ut_line, -1);
+        nx_string_append_throw(raw_input_str, "    ", 4);
     }
     else
     {
         nx_logdata_set_string(logdata, "Device", "no device");
-        nx_string_append(raw_input_str, "no device", -1);
-        nx_string_append(raw_input_str, "    ", 4);
+        nx_string_append_throw(raw_input_str, "no device", -1);
+        nx_string_append_throw(raw_input_str, "    ", 4);
     }
 
     const char* type;
@@ -88,7 +88,7 @@ static nx_logdata_t* xm_wtmp_parser(struct utmp *u)
     }
 
     nx_logdata_set_string(logdata, "LoginType", type);
-    nx_string_append(raw_input_str, type, (int) strlen(type));
+    nx_string_append_throw(raw_input_str, type, (int) strlen(type));
 
     nx_string_append(logdata->raw_event, raw_input_str->buf, (int) raw_input_str->len);
 

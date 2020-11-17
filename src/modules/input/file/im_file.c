@@ -432,6 +432,47 @@ static boolean im_file_input_check_close(nx_module_t *module)
 }
 
 
+// internal function of im_file_check_file()
+static boolean size_checker(nx_module_t *module,
+			    nx_im_file_input_t *file,
+			    const char *fname,
+			    apr_finfo_t *finfo)
+{
+    ASSERT(module != NULL);
+    ASSERT(file != NULL);
+    ASSERT(fname != NULL);
+    ASSERT(finfo != NULL);
+    nx_im_file_conf_t *imconf = (nx_im_file_conf_t *) module->config;
+    ASSERT(imconf != NULL);
+
+    if ( file->size < finfo->size )
+    {
+	log_debug("file size of '%s' increased since last check (%"
+		APR_UINT64_T_FMT" -> %"APR_UINT64_T_FMT")",
+		fname, file->size, finfo->size);
+	file->new_size = finfo->size;
+	return TRUE;
+    }
+
+    if ( finfo->size > file->filepos )
+    {
+	log_debug("file '%s' has unread data (size: %u > filepos: %u)", fname,
+		(unsigned int) finfo->size, (unsigned int) file->filepos);
+	file->new_size = finfo->size;
+	return TRUE;
+    }
+
+    if ( file->filepos > 0 && finfo->size < file->filepos )
+    {
+	log_debug("input file '%s' was truncated", fname);
+	file->new_size = finfo->size;
+	file->size = 0;
+	nx_config_cache_set_int(module->name, file->name, 0);
+	return TRUE;
+    }
+
+    return FALSE;
+}
 
 /* Warning: 'file' can become invalid after the function returns!! */
 static boolean im_file_check_file(nx_module_t *module, 
@@ -471,24 +512,22 @@ static boolean im_file_check_file(nx_module_t *module,
 
     try
     {
-	apr_finfo_t finfo;
+	apr_finfo_t finfo_by_name;
+	apr_finfo_t finfo_by_handle;
 	boolean needopen = FALSE;
-	apr_status_t rv;
+	apr_status_t rv_name = APR_SUCCESS, rv_handle = APR_SUCCESS;
 
-	log_debug("check file: %s", fname);
+	memset(&finfo_by_handle, 0, sizeof(finfo_by_handle));
 
-	rv = apr_stat(&finfo, fname,
-		      APR_FINFO_INODE | APR_FINFO_MTIME | APR_FINFO_SIZE, pool);
+	log_debug("check file %s (inode: %"APR_UINT64_T_FMT")", fname, (*file)->inode);
 
-	if ( rv == APR_SUCCESS )
+	if ((*file)->input != NULL)
 	{
-	}
-	else if ( rv == APR_INCOMPLETE )
-	{ // partial results returned. we check the valid bitmask
-	}
-	else
-	{
-	    throw(rv, "apr_stat failed on file %s", fname);
+	    rv_handle = apr_file_info_get(&finfo_by_handle, APR_FINFO_INODE | APR_FINFO_MTIME | APR_FINFO_SIZE, (*file)->input->desc.f);
+	    if ( rv_handle != APR_SUCCESS && rv_handle != APR_INCOMPLETE)
+	    {
+		throw(rv_name, "apr_file_info_get() failed on file %s", (*file)->input->name);
+	    }
 	}
 
 	if ( (*file)->inode == 0 )
@@ -498,57 +537,72 @@ static boolean im_file_check_file(nx_module_t *module,
 	}
 	else
 	{
-	    if ( (finfo.valid & APR_FINFO_INODE) && ((*file)->inode != finfo.inode) )
+	    if ( finfo_by_handle.valid & APR_FINFO_SIZE )
 	    {
-		log_info("inode changed for '%s' (%d->%d): reopening possibly rotated file",
-			 fname, (int) (*file)->inode, (int) finfo.inode);
-		nx_config_cache_set_int(module->name, (*file)->name, 0);
-		im_file_input_close(module, *file);
-		(*file)->filepos = 0;
-		// reset the inode
-		(*file)->inode = 0;
-		retval = TRUE;
-		needopen = TRUE;
+		if ( TRUE == size_checker(module, *file, fname, &finfo_by_handle) )
+		{
+		    retval = TRUE;
+		    needopen = TRUE;
+		}
 	    }
-		
-	    if ( (finfo.valid & APR_FINFO_MTIME) && ((*file)->mtime != finfo.mtime) )
+
+	    if ( needopen == FALSE )
+	    {
+		rv_name = apr_stat(&finfo_by_name, fname, APR_FINFO_INODE | APR_FINFO_MTIME | APR_FINFO_SIZE, pool);
+		if ( rv_name != APR_SUCCESS && rv_name != APR_INCOMPLETE)
+		{
+		    throw(rv_name, "apr_stat() failed on file %s", fname);
+		}
+
+		if ( (finfo_by_name.valid & APR_FINFO_INODE) && ((*file)->inode != finfo_by_name.inode) )
+		{
+		    log_info("inode changed for '%s' (%d->%d): reopening possibly rotated file",
+			     fname, (int) (*file)->inode, (int) finfo_by_name.inode);
+		    nx_config_cache_set_int(module->name, (*file)->name, 0);
+		    im_file_input_close(module, *file);
+		    (*file)->filepos = 0;
+		    // reset the inode
+		    (*file)->inode = 0;
+		    retval = TRUE;
+		    needopen = TRUE;
+		}
+	    }
+
+	    if ( needopen == FALSE && (finfo_by_handle.valid & APR_FINFO_MTIME) && ((*file)->mtime != finfo_by_handle.mtime) )
 	    {
 		log_debug("mtime of file '%s' changed", fname);
-		(*file)->new_mtime = finfo.mtime;
+		(*file)->new_mtime = finfo_by_handle.mtime;
 		retval = TRUE;
 		needopen = TRUE;
 	    }
 
-	    if ( finfo.valid & APR_FINFO_SIZE )
+	    if (needopen == FALSE && finfo_by_handle.valid == 0 && finfo_by_name.valid != 0)
 	    {
-		if ( (*file)->size < finfo.size )
+		if ( finfo_by_name.valid & APR_FINFO_SIZE )
 		{
-		    log_debug("file size of '%s' increased since last check", fname);
-		    (*file)->new_size = finfo.size;
-		    retval = TRUE;
-		    needopen = TRUE;
-		}
-	    
-		if ( ((*file)->filepos > 0) && (finfo.size < (*file)->filepos) )
-		{
-		    log_debug("input file '%s' was truncated", fname);
-		    (*file)->new_size = finfo.size;
-		    (*file)->size = 0;
-		    nx_config_cache_set_int(module->name, (*file)->name, 0);
-		    retval = TRUE;
-		    needopen = TRUE;
+		    if ( TRUE == size_checker(module, *file, fname, &finfo_by_name) )
+		    {
+			retval = TRUE;
+			needopen = TRUE;
+		    }
 		}
 
-		if ( finfo.size > (*file)->filepos )
+		if ( needopen == FALSE && (finfo_by_name.valid & APR_FINFO_MTIME) && ((*file)->mtime != finfo_by_name.mtime) )
 		{
-		    log_debug("file '%s' has unread data (size: %u > filepos: %u)", fname,
-			      (unsigned int) finfo.size, (unsigned int) (*file)->filepos);
-		    (*file)->new_size = finfo.size;
+		    log_debug("mtime of file '%s' changed", fname);
+		    (*file)->new_mtime = finfo_by_name.mtime;
 		    retval = TRUE;
 		    needopen = TRUE;
 		}
 	    }
 	}
+
+	if ( rv_name == APR_INCOMPLETE || rv_handle == APR_INCOMPLETE )
+	{
+	    retval = TRUE;
+	    needopen = TRUE;
+	}
+
 	if ( needopen == TRUE )
 	{
 	    im_file_input_check_close(module);
@@ -557,7 +611,7 @@ static boolean im_file_check_file(nx_module_t *module,
     }
     catch(e)
     {
-	if ( APR_STATUS_IS_ENOENT(e.code) )
+        if ( APR_STATUS_IS_ENOENT(e.code) )
 	{
 	    if ( ((*file)->blacklist_until != 0) && (apr_fnmatch_test(imconf->filename) == 0) )
 	    {

@@ -143,7 +143,7 @@ static void set_syslog_hostname(nx_logdata_t *logdata,
 	hostname->type = NX_VALUE_TYPE_STRING;
 	hostname->defined = TRUE;
 	len = (int) (hostend - hoststart);
-	hostname->string = nx_string_create(hoststart, len);
+	hostname->string = nx_string_create_throw(hoststart, len);
 	nx_logdata_set_field_value(logdata, "Hostname", hostname);
     }
     else
@@ -312,7 +312,7 @@ static void set_syslog_appname(nx_logdata_t *logdata,
 	application->defined = TRUE;
 	ASSERT(application != NULL);
 	len = (int) (end - start);
-	application->string = nx_string_create(start, len);
+	application->string = nx_string_create_throw(start, len);
 	nx_logdata_set_field_value(logdata, "SourceName", application);
     }
 }
@@ -348,7 +348,7 @@ static void set_syslog_procid(nx_logdata_t *logdata,
 	procid->defined = TRUE;
 	ASSERT(procid != NULL);
 	len = (int) (end - start);
-	procid->string = nx_string_create(start, len);
+	procid->string = nx_string_create_throw(start, len);
 	nx_logdata_set_field_value(logdata, "ProcessID", procid);
     }
 }
@@ -369,7 +369,7 @@ static void set_syslog_msgid(nx_logdata_t *logdata,
 	msgid->defined = TRUE;
 	ASSERT(msgid != NULL);
 	len = (int) (end - start);
-	msgid->string = nx_string_create(start, len);
+	msgid->string = nx_string_create_throw(start, len);
 	nx_logdata_set_field_value(logdata, "MessageID", msgid);
     }
 }
@@ -398,7 +398,7 @@ static void set_syslog_message(nx_logdata_t *logdata,
 	message->type = NX_VALUE_TYPE_STRING;
 	message->defined = TRUE;
 	ASSERT(message != NULL);
-	message->string = nx_string_create(start, len);
+	message->string = nx_string_create_throw(start, len);
 	nx_logdata_set_field_value(logdata, "Message", message);
     }
 }
@@ -854,7 +854,7 @@ static const char *syslog_parse_sd_params(nx_logdata_t *logdata,
 		if ( (ptr[1] == '\\') || (ptr[1] == '"') || (ptr[1] == ']') )
 		{
 		    ptr++;
-		    nx_string_append(param_value, ptr, 1);
+		    nx_string_append_throw(param_value, ptr, 1);
 		}
 	    }
 	    else if ( *ptr == '"' )
@@ -863,7 +863,7 @@ static const char *syslog_parse_sd_params(nx_logdata_t *logdata,
 	    }
 	    else
 	    {
-		nx_string_append(param_value, ptr, 1);
+		nx_string_append_throw(param_value, ptr, 1);
 	    }
 	    if ( param_value->len >= 1024*64 )
 	    { // 64K limit
@@ -1132,7 +1132,7 @@ static void nx_syslog_add_structured_data(nx_logdata_t *logdata)
 
     sd = nx_string_new();
 
-    nx_string_append(sd, "[NXLOG@14506 ", -1);
+    nx_string_append_throw(sd, "[NXLOG@14506 ", -1);
 
     for ( field = NX_DLIST_FIRST(&(logdata->fields));
 	  field != NULL;
@@ -1151,12 +1151,12 @@ static void nx_syslog_add_structured_data(nx_logdata_t *logdata)
 	{
 	    if ( cnt > 0 )
 	    {
-		nx_string_append(sd, " ", 1);
+		nx_string_append_throw(sd, " ", 1);
 	    }
 	    cnt++;
 	    
 	    sdlen = sd->len;
-	    nx_string_append(sd, field->key, -1);
+	    nx_string_append_throw(sd, field->key, -1);
 	    for ( ;  sdlen < sd->len; sdlen++ )
 	    { // replace space, ], " with underscore in field names
 		if ( (sd->buf[sdlen] == ' ') || (sd->buf[sdlen] == ']') || (sd->buf[sdlen] == '"') )
@@ -1165,7 +1165,7 @@ static void nx_syslog_add_structured_data(nx_logdata_t *logdata)
 		}
 	    }
 
-	    nx_string_append(sd, "=\"", 2);
+	    nx_string_append_throw(sd, "=\"", 2);
 	    if ( field->value->type == NX_VALUE_TYPE_STRING )
 	    {
 		for ( i = 0; i < (int) field->value->string->len; i++ )
@@ -1175,25 +1175,25 @@ static void nx_syslog_add_structured_data(nx_logdata_t *logdata)
 			case '\\':
 			case '"':
 			case ']':
-			    nx_string_append(sd, "\\", 1);
+			    nx_string_append_throw(sd, "\\", 1);
 			    break;
 			default:
 			    break;
 		    }
-		    nx_string_append(sd, field->value->string->buf + i, 1);
+		    nx_string_append_throw(sd, field->value->string->buf + i, 1);
 		}
 	    }
 	    else
 	    {
 		value = nx_value_to_string(field->value);
-		nx_string_append(sd, value, -1);
+		nx_string_append_throw(sd, value, -1);
 		free(value);
 	    }
-	    nx_string_append(sd, "\"", 1);
+	    nx_string_append_throw(sd, "\"", 1);
 	}
     }
 
-    nx_string_append(sd, "]", 1);
+    nx_string_append_throw(sd, "]", 1);
 
     if ( cnt > 0 )
     {
@@ -1208,7 +1208,7 @@ static void nx_syslog_add_structured_data(nx_logdata_t *logdata)
 
 
 
-void nx_logdata_to_syslog_rfc5424(nx_logdata_t *logdata, boolean gmt)
+void nx_logdata_to_syslog_rfc5424(nx_logdata_t *logdata, boolean utc)
 {
     int pri = 0;
     nx_value_t hostname;
@@ -1242,11 +1242,11 @@ void nx_logdata_to_syslog_rfc5424(nx_logdata_t *logdata, boolean gmt)
     if ( (nx_logdata_get_field_value(logdata, "EventTime", &timestamp) == TRUE) &&
 	 (timestamp.type == NX_VALUE_TYPE_DATETIME) && (timestamp.defined == TRUE) )
     {
-	nx_date_to_rfc5424(tmpstr, sizeof(tmpstr), gmt, timestamp.datetime);
+	nx_date_to_rfc5424(tmpstr, sizeof(tmpstr), utc, timestamp.datetime);
     }
     else
     {
-	nx_date_to_rfc5424(tmpstr, sizeof(tmpstr), gmt, apr_time_now());
+	nx_date_to_rfc5424(tmpstr, sizeof(tmpstr), utc, apr_time_now());
     }
     nx_string_sprintf(logdata->raw_event, "<%d>1 %s ", pri, tmpstr);
 

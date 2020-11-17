@@ -129,7 +129,7 @@ static void xm_gelf_writer_tcp(nx_module_output_t *output,
     gelfctx->gelfstr = nx_logdata_to_gelf(gelfctx);
     if ( gelfconf->usenulldelimiter == FALSE )
     {
-	nx_string_append(gelfctx->gelfstr, "\n", 1);
+	nx_string_append_throw(gelfctx->gelfstr, "\n", 1);
     }
     //log_info("%s", gelfctx->gelfstr->buf);
     output->buf = gelfctx->gelfstr->buf;

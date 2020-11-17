@@ -30,22 +30,42 @@ typedef struct nx_string_t
 uint32_t nx_string_get_limit();
 void nx_string_kill(nx_string_t *string);
 void nx_string_free(nx_string_t *string);
+
 nx_string_t *nx_string_new();
+
 nx_string_t *nx_string_new_size(size_t len);
+nx_string_t *nx_string_new_size_throw(size_t len);
+
 nx_string_t *nx_string_create(const char *src, int len);
+nx_string_t *nx_string_create_throw(const char *src, int len);
+
 nx_string_t *nx_string_create_owned(char *src, int len);
+nx_string_t *nx_string_create_owned_throw(char *src, int len);
+
 nx_string_t *nx_string_init_const(nx_string_t *dst, const char *src);
+
 void nx_string_ensure_size(nx_string_t *str, size_t len);
+void nx_string_ensure_size_throw(nx_string_t *str, size_t len);
+
 nx_string_t *nx_string_append(nx_string_t *dst, const char *src, int srclen);
+nx_string_t *nx_string_append_throw(nx_string_t *dst, const char *src, int srclen);
+
 nx_string_t *nx_string_prepend(nx_string_t *dst, const char *src, int srclen);
+nx_string_t *nx_string_prepend_throw(nx_string_t *dst, const char *src, int srclen);
+
 nx_string_t *nx_string_set(nx_string_t *dst, const char *src, int srclen);
+nx_string_t *nx_string_set_throw(nx_string_t *dst, const char *src, int srclen);
+
 nx_string_t *nx_string_clone(const nx_string_t *str);
+
 nx_string_t *nx_string_sprintf(nx_string_t 	*str,
 			       const char	*fmt,
 			       ...) PRINTF_FORMAT(2, 3);
+
 nx_string_t *nx_string_sprintf_append(nx_string_t 	*str,
 				      const char	*fmt,
 				      ...);
+
 nx_string_t *nx_string_escape(nx_string_t *str);
 size_t nx_string_unescape_c(char *str);
 boolean nx_string_validate_utf8(nx_string_t *str, boolean needfix, boolean throw);

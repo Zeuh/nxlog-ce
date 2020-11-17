@@ -691,15 +691,15 @@ static void _regmatch(nx_expr_eval_ctx_t *eval_ctx,
 	eval_ctx->captured = malloc((size_t) eval_ctx->num_captured * sizeof(nx_string_t *));
 
 	for ( i = 0; i < result; i++ )
-	{ 
-	    eval_ctx->captured[i] = nx_string_create(subject + ovector[i * 2],
+	{
+	    eval_ctx->captured[i] = nx_string_create_throw(subject + ovector[i * 2],
 						     (size_t) (ovector[i * 2 + 1] - ovector[i * 2]));
 	}
 
 	if ( replacement != NULL )
 	{
 	    ASSERT(ovector[1] >= ovector[0]);
-	    nx_string_ensure_size(fieldval.string,
+	    nx_string_ensure_size_throw(fieldval.string,
 				  (size_t) fieldval.string->len + 
 				  (size_t) (ovector[1] - ovector[0]) + replacement_length);
 	    memmove(fieldval.string->buf + (size_t) ovector[0] + replacement_length,
@@ -2218,7 +2218,7 @@ nx_expr_t *nx_expr_new_string(nx_expr_parser_t *parser, const char *str)
     }
     else
     {
-	expr->value.string = nx_string_create(str, -1);
+	expr->value.string = nx_string_create_throw(str, -1);
     }
     expr->value.defined = TRUE;
     nx_expr_decl_init(&(expr->decl), parser, "string literal");

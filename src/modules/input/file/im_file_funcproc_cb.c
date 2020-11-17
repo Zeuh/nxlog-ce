@@ -42,7 +42,7 @@ void nx_expr_func__im_file_file_name(nx_expr_eval_ctx_t *eval_ctx,
     retval->type = NX_VALUE_TYPE_STRING;
     if ( filename != NULL )
     {
-	retval->string = nx_string_create(filename, -1);
+	retval->string = nx_string_create_throw(filename, -1);
 	retval->defined = TRUE;
     }
     else

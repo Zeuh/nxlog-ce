@@ -467,7 +467,7 @@ void nx_expr_func__to_string(nx_expr_eval_ctx_t *eval_ctx UNUSED,
     str = nx_value_to_string(&(args[0]));
     if ( str != NULL )
     {
-	retval->string = nx_string_create_owned(str, -1);
+	retval->string = nx_string_create_owned_throw(str, -1);
 	retval->defined = TRUE;
     }
     else
@@ -1022,8 +1022,8 @@ void nx_expr_func__replace(nx_expr_eval_ctx_t *eval_ctx UNUSED,
 	{
 	    result = nx_string_new_size(args[0].string->len);
 	}
-	nx_string_append(result, str, (int) (ptr - str));
-	nx_string_append(result, dstptr, dstlen);
+	nx_string_append_throw(result, str, (int) (ptr - str));
+	nx_string_append_throw(result, dstptr, dstlen);
 	str = ptr + args[1].string->len;
     }
     if ( str - args[0].string->buf < args[0].string->len )
@@ -1032,7 +1032,7 @@ void nx_expr_func__replace(nx_expr_eval_ctx_t *eval_ctx UNUSED,
 	{
 	    result = nx_string_new_size(args[0].string->len);
 	}
-	nx_string_append(result, str, -1);
+	nx_string_append_throw(result, str, -1);
     }
 
     if ( result != NULL )

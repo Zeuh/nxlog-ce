@@ -2,7 +2,24 @@
 
 NAME=nxlog
 TOPDIR=`pwd`/rpmbuild
-DISTRO=RHEL`cut -d. -f1 /etc/redhat-release | rev | cut -d' ' -f1`
+DISTRO="${JENKINS_BUILD_DISTRO:-default}"
+
+#Check what OS and version we have, if not given
+check_os() {
+    if [ -f /etc/os-release ]; then
+      # run in a subshell, so all the variables will be lost except DISTRO
+      DISTRO=$(
+      source /etc/os-release
+      echo "`echo $ID | tr '[[:upper:]]' '[[:lower:]]'``echo $VERSION_ID | cut -d. -f1`"
+      )
+    elif [ -f /etc/redhat-release ]; then
+        DISTRO=rhel`cut -d. -f1 /etc/redhat-release | rev | cut -d' ' -f1`
+    else
+        DISTRO=generic
+    fi
+}
+
+[[ ${DISTRO} =~ ^(generic|sles15|sles12|sles11|rhel7|rhel8|rhel6)$ ]] || check_os
 
 echo "INFO: build distribution is ${DISTRO}"
 
@@ -34,6 +51,25 @@ cp $SPEC_FILE $RPM_SPEC
 cd "$TOPDIR/SPECS/"
 
 rpmbuild -bb --define="_topdir $TOPDIR" --define="_tmppath $TOPDIR/tmp" --buildroot=$TOPDIR/BUILD/$NAME-root $SPEC_FILE
+
+cd ${TOPDIR}/../
+rm -f nxlog-*.tar.gz
+
+ARCH=`arch`
+if [ $ARCH = "i686" ]; then
+  ARCH='i386'
+fi
+
+mv ${TOPDIR}/RPMS/${ARCH}/*.rpm ./
+
+echo "FILENAME: nxlog-ce-${VERSION}_${DISTRO}_${ARCH}.rpm" > module_list.txt
+
+for i in `ls nxlog*.rpm | grep -v -- '-debuginfo-' | sort`; do
+    echo ${i} >> module_list.txt
+    rpm -qlp ${i} | sed 's/^.*\/modules\/\(input\|output\|extension\|processor\)\/\([^/ ]*\)\.so.*$/ \1: \2/;tx;d;:x' | sort >> module_list.txt
+    echo "" >> module_list.txt
+done
+
 
 #echo "Cleaning up tempfiles"
 #echo "rm -r $TOPDIR"

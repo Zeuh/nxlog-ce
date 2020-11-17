@@ -28,7 +28,7 @@ static int yajl_parse_null_cb(void *data)
 
     if ( (ctx->in_array > 0) || (ctx->in_map > 0) )
     {
-	nx_string_append(ctx->tmpstr, "null,", 5);
+	nx_string_append_throw(ctx->tmpstr, "null,", 5);
 
 	return ( 1 );
     }  
@@ -62,11 +62,11 @@ static int yajl_parse_boolean_cb(void *data, int boolval)
     {
 	if ( boolval == 0 )
 	{
-	    nx_string_append(ctx->tmpstr, "FALSE,", 6);
+	    nx_string_append_throw(ctx->tmpstr, "FALSE,", 6);
 	}
 	else
 	{
-	    nx_string_append(ctx->tmpstr, "TRUE,", 6);
+	    nx_string_append_throw(ctx->tmpstr, "TRUE,", 5);
 	}
 	return ( 1 );
     }  
@@ -106,8 +106,8 @@ static int yajl_parse_integer_cb(void *data, long long integerval)
     if ( (ctx->in_array > 0) || (ctx->in_map > 0) )
     {
 	apr_snprintf(intstr, sizeof(intstr), "%lld", integerval);
-	nx_string_append(ctx->tmpstr, intstr, -1);
-	nx_string_append(ctx->tmpstr, ",", 1);
+	nx_string_append_throw(ctx->tmpstr, intstr, -1);
+	nx_string_append_throw(ctx->tmpstr, ",", 1);
 
 	return ( 1 );
     }  
@@ -170,8 +170,8 @@ static int yajl_parse_number_cb(void *data, const char *s, size_t l)
 
     if ( (ctx->in_array > 0) || (ctx->in_map > 0) )
     {
-	nx_string_append(ctx->tmpstr, s, (int) l);
-	nx_string_append(ctx->tmpstr, ",", 1);
+	nx_string_append_throw(ctx->tmpstr, s, (int) l);
+	nx_string_append_throw(ctx->tmpstr, ",", 1);
 
 	return ( 1 );
     }  
@@ -184,7 +184,7 @@ static int yajl_parse_number_cb(void *data, const char *s, size_t l)
     if ( sscanf(s, "%ld", &intval) != 1 )
     {
 	val = nx_value_new(NX_VALUE_TYPE_STRING);
-	val->string = nx_string_create(s, (int) l);
+	val->string = nx_string_create_throw(s, (int) l);
 	nx_logdata_set_field_value(ctx->logdata, ctx->key, val);
     }
     else
@@ -211,8 +211,8 @@ static int yajl_parse_string_cb(void *data, const unsigned char *stringval,
 
     if ( (ctx->in_array > 0) || (ctx->in_map > 0) )
     {
-	nx_string_append(ctx->tmpstr, (const char *) stringval, (int) stringlen);
-	nx_string_append(ctx->tmpstr, ",", 1);
+	nx_string_append_throw(ctx->tmpstr, (const char *) stringval, (int) stringlen);
+	nx_string_append_throw(ctx->tmpstr, ",", 1);
 
 	return ( 1 );
     }  
@@ -270,9 +270,9 @@ static int yajl_parse_map_key_cb(void *data, const unsigned char *stringval,
 	{
 	    throw_msg("tmpstr missing");
 	}
-	nx_string_append(ctx->tmpstr, "\"", 1);
-	nx_string_append(ctx->tmpstr, (const char *) stringval, (int) stringlen);
-	nx_string_append(ctx->tmpstr, "\":", 2);
+	nx_string_append_throw(ctx->tmpstr, "\"", 1);
+	nx_string_append_throw(ctx->tmpstr, (const char *) stringval, (int) stringlen);
+	nx_string_append_throw(ctx->tmpstr, "\":", 2);
     }
     else
     {
@@ -311,7 +311,7 @@ static int yajl_parse_start_map_cb(void *data)
 	{
 	    ctx->tmpstr = nx_string_new();
 	}
-	nx_string_append(ctx->tmpstr, "{", 1);
+	nx_string_append_throw(ctx->tmpstr, "{", 1);
     }
 
     return ( 1 );
@@ -348,7 +348,7 @@ static int yajl_parse_end_map_cb(void *data)
 	{ // chop trailing comma
 	    (ctx->tmpstr->len)--;
 	}
-	nx_string_append(ctx->tmpstr, "}", 1);
+	nx_string_append_throw(ctx->tmpstr, "}", 1);
     
 	if ( ctx->in_map == 0 )
 	{
@@ -381,7 +381,7 @@ static int yajl_parse_start_array_cb(void *data)
     {
 	ctx->tmpstr = nx_string_new();
     }
-    nx_string_append(ctx->tmpstr, "[", 1);
+    nx_string_append_throw(ctx->tmpstr, "[", 1);
 
     return ( 1 );
 }
@@ -532,7 +532,7 @@ nx_string_t *nx_logdata_to_json(nx_json_parser_ctx_t *ctx)
     yajl_gen_map_close(gen);
     yajl_gen_get_buf(gen, &json, &jsonlen);
     
-    retval = nx_string_create((const char *) json, (int) jsonlen);
+    retval = nx_string_create_throw((const char *) json, (int) jsonlen);
     yajl_gen_free(gen);
 
     return ( retval );

@@ -371,7 +371,7 @@ static boolean patterndb_regexp_match(const char *subject,
 		if ( capturedfield->type == NX_VALUE_TYPE_STRING )
 		{
 		    value = nx_value_new(NX_VALUE_TYPE_STRING);
-		    value->string = nx_string_create(subject + ovector[i], (int) len);
+		    value->string = nx_string_create_throw(subject + ovector[i], (int) len);
 		}
 		else
 		{

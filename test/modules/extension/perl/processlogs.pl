@@ -16,7 +16,8 @@ BEGIN
 {
     # This will be called once when nxlog starts so you can use this to
     # initialize stuff here
-    $geoip = Geo::IP->new(GEOIP_MEMORY_CACHE);
+    #$geoip = Geo::IP->new(GEOIP_MEMORY_CACHE);
+    $geoip = Geo::IP->open('modules/extension/perl/GeoIP.dat', GEOIP_MEMORY_CACHE);
 }
 
 # This is the method which is invoked from 'Exec' for each event

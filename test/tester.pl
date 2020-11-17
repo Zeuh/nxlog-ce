@@ -340,6 +340,7 @@ sub open_dst
 	    SSL_verify_callback => \&ssl_cert_verify_cb,
 
 	    TimeOut => 2,
+	    SSL_verifycn_name => $dst,
 	    );
 
 	$output = IO::Socket::SSL->new(%sslopts) 
@@ -395,7 +396,8 @@ sub close_dst
     }
     elsif ( $dst =~ /^ssl\:(.+)$/ )
     {
-	$fh->close(SSL_ctx_free => 1);
+	# SSL_fast_shutdown makes the close() call block until the other side acknowledges
+	$fh->close(SSL_fast_shutdown => 0, SSL_ctx_free => 1);
     }
     elsif ( $dst =~ /^tcp\:(.+)$/ )
     {

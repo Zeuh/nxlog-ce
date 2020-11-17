@@ -17,13 +17,11 @@ clean-docs:
 	-rm -f apidoc-*.adoc
 	-rm -f fields-*.adoc
 	-rm -f stamp-*
-else
-all-local: 
-	echo "not building documentation (disabled by configure)"
-clean-docs: 
-	echo "not cleaning documentation (disabled by configure)"
-endif
 
+else
+nxlog-reference-manual.html nxlog-reference-manual.pdf nxlog.8 nxlog-processor.8 all-local clean-docs:
+	echo "not building documentation (disabled by configure)"
+endif
 
 clean-local: clean-docs
 
@@ -70,3 +68,4 @@ dist-hook:
 maintainer-clean-local:
 	-$(RM) $(docbook_DATA) $(wildcard apidoc-*.adoc) stamp-apidoc \
 	$(wildcard fields-*.adoc) stamp-fields version.txt
+

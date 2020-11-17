@@ -40,7 +40,7 @@ static nx_logdata_t *xm_syslog_input_func_rfc5425(nx_module_input_t *input,
 	{
 	    appendlen = (int) nx_string_get_limit() - (int) incomplete_logdata->len - 1;
 	}
-	nx_string_append(incomplete_logdata, input->buf + input->bufstart, appendlen);
+	nx_string_append_throw(incomplete_logdata, input->buf + input->bufstart, appendlen);
 	if ( appendlen == input->buflen )
 	{
 	    input->bufstart = 0;
@@ -127,7 +127,7 @@ static nx_logdata_t *xm_syslog_input_func_rfc5425(nx_module_input_t *input,
 	{
 	    ASSERT(input->buflen > 0);
 
-	    input->ctx = (void * ) nx_string_create(input->buf + input->bufstart, input->buflen);
+	    input->ctx = (void * ) nx_string_create_throw(input->buf + input->bufstart, input->buflen);
 	    input->bufstart = 0;
 	    input->buflen = 0;
 	    return ( NULL );
@@ -142,7 +142,7 @@ static nx_logdata_t *xm_syslog_input_func_rfc5425(nx_module_input_t *input,
 	
 	if ( msglen + msglenlen > input->buflen )
 	{ // got less than indicated, need to wait for more input data
-	    input->ctx = (void * ) nx_string_create(input->buf + input->bufstart, input->buflen);
+	    input->ctx = (void * ) nx_string_create_throw(input->buf + input->bufstart, input->buflen);
 	    input->bufstart = 0;
 	    input->buflen = 0;
 	    return ( NULL );
@@ -156,7 +156,7 @@ static nx_logdata_t *xm_syslog_input_func_rfc5425(nx_module_input_t *input,
 
 	if ( input->buflen > 0 )
 	{ // got more than one event, store the remaining data
-	    input->ctx = (void * ) nx_string_create(input->buf + input->bufstart, input->buflen);
+	    input->ctx = (void * ) nx_string_create_throw(input->buf + input->bufstart, input->buflen);
 	    input->bufstart = 0;
 	    input->buflen = 0;
 	}
