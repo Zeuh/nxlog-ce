@@ -53,25 +53,14 @@ case "$1" in
     ;;
   stop)
     log_begin_msg "Stopping nxlog daemon..."
-    # get the status
-    $0 status >/dev/null
-    my_stat=$?
-    # do nothing if not running
-    if [ $my_stat -eq 3 ]; then
-          echo "nxlog is not running"
-          RETVAL=7
-          log_warning_msg
-    # try to stop in any other cases
+    $nxlog -s
+    if [ $? -eq 0 ]; then
+       RETVAL=0
+       log_end_msg 0
     else
-          $nxlog -s
-          if [ $? -eq 0 ]; then
-              RETVAL=0
-              log_end_msg 0
-          else
-              echo "Failed to stop nxlog"
-              RETVAL=1
-              log_end_msg 1
-          fi
+       echo "Failed to stop nxlog"
+       RETVAL=1
+       log_end_msg 1
     fi
     ;;
   reload)

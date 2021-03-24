@@ -110,7 +110,7 @@ void nx_expr_proc__convert_fields(nx_expr_eval_ctx_t *eval_ctx,
 		 (field->value->string->len > 0) )
 	    {
 		// assume string can get 3 times the size after conversion
-		tmpstr = nx_string_new_size(field->value->string->len * 3 + 1);
+		tmpstr = nx_string_new_size_throw(field->value->string->len * 3 + 1);
 		outptr = tmpstr->buf;
 		outbytesleft = (int32_t) tmpstr->bufsize - 1;
 		inptr = field->value->string->buf;
@@ -241,7 +241,7 @@ void nx_expr_func__convert(nx_expr_eval_ctx_t *eval_ctx,
 	}
 
 	log_debug("converting from %s to %s", args[1].string->buf, args[2].string->buf);
-	tmpstr = nx_string_new_size(args[0].string->len * 3 + 1);
+	tmpstr = nx_string_new_size_throw(args[0].string->len * 3 + 1);
 	outptr = tmpstr->buf;
 	outbytesleft = (int32_t) tmpstr->bufsize - 1;
 	inptr = args[0].string->buf;

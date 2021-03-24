@@ -1,4 +1,5 @@
 # install  redhat-rpm-config for debuginfo package 
+%global debug_package %{nil}
 
 Summary:	nxlog is a modular, multi-threaded, high-performance log management solution
 Name:		nxlog-ce
@@ -9,7 +10,7 @@ Group:		System Environment/Daemons
 Source:		nxlog-ce-%{version}.tar.gz
 Vendor:         NXLog Ltd
 URL:		http://nxlog.org
-BuildRequires:	apr-devel pcre-devel openssl-devel libdbi-devel libcap-devel expat-devel openssl-devel gcc libtool glibc-devel libgcc perl perl-ExtUtils-Embed rpm-build tar make which
+BuildRequires:	apr-devel pcre-devel openssl-devel libcap-devel expat-devel openssl-devel gcc libtool glibc-devel libgcc perl perl-ExtUtils-Embed rpm-build tar make which
 Prereq(post,preun):	/sbin/install-info
 Requires(pre):	shadow-utils, apr >= 1.2, libdbi >= 0.8.1, openssl, pcre, expat, zlib
 #BuildArchitectures:	x86_64

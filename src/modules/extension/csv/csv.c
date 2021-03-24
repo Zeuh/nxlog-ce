@@ -479,7 +479,7 @@ static void escape_string(nx_string_t *str, nx_csv_ctx_t *ctx)
 	    {
 		if ( str->bufsize <= str->len + 1 )
 		{
-		    nx_string_ensure_size(str, str->len + 2);
+		    nx_string_ensure_size_throw(str, str->len + 2);
 		}
 		memmove(str->buf + i + 1, str->buf + i, str->len - i);
 		str->buf[i] = ctx->escapechar;
@@ -493,7 +493,7 @@ static void escape_string(nx_string_t *str, nx_csv_ctx_t *ctx)
 		{
 		    if ( str->bufsize <= str->len + 1 )
 		    {
-			nx_string_ensure_size(str, str->len + 2);
+			nx_string_ensure_size_throw(str, str->len + 2);
 		    }
 		    memmove(str->buf + i + 2, str->buf + i + 1, str->len - i - 1);
 		    str->buf[i] = ctx->escapechar;
@@ -506,7 +506,7 @@ static void escape_string(nx_string_t *str, nx_csv_ctx_t *ctx)
 		{
 		    if ( str->bufsize <= str->len + 1 )
 		    {
-			nx_string_ensure_size(str, str->len + 2);
+			nx_string_ensure_size_throw(str, str->len + 2);
 		    }
 		    memmove(str->buf + i + 2, str->buf + i + 1, str->len - i - 1);
 		    str->buf[i] = ctx->escapechar;
@@ -519,7 +519,7 @@ static void escape_string(nx_string_t *str, nx_csv_ctx_t *ctx)
 		{
 		    if ( str->bufsize <= str->len + 1 )
 		    {
-			nx_string_ensure_size(str, str->len + 2);
+			nx_string_ensure_size_throw(str, str->len + 2);
 		    }
 		    memmove(str->buf + i + 2, str->buf + i + 1, str->len - i - 1);
 		    str->buf[i] = ctx->escapechar;
@@ -532,7 +532,7 @@ static void escape_string(nx_string_t *str, nx_csv_ctx_t *ctx)
 		{
 		    if ( str->bufsize <= str->len + 1 )
 		    {
-			nx_string_ensure_size(str, str->len + 2);
+			nx_string_ensure_size_throw(str, str->len + 2);
 		    }
 		    memmove(str->buf + i + 2, str->buf + i + 1, str->len - i - 1);
 		    str->buf[i] = ctx->escapechar;
@@ -570,7 +570,7 @@ nx_string_t *nx_logdata_to_csv(nx_csv_ctx_t *ctx, nx_logdata_t *logdata)
 	{
 	    if ( currfield > 0 )
 	    { // add delimiter
-		nx_string_append(retval, &(ctx->delimiter), 1);
+		nx_string_append_throw(retval, &(ctx->delimiter), 1);
 	    }
 	    if ( nx_logdata_get_field_value(logdata, ctx->fields[currfield],
 					    &value) != TRUE )
@@ -590,15 +590,15 @@ nx_string_t *nx_logdata_to_csv(nx_csv_ctx_t *ctx, nx_logdata_t *logdata)
 		    // opening-quote escaped-string closing-quote
 		    if ( ctx->quote_method != NX_CSV_QUOTE_METHOD_NONE )
 		    {
-			nx_string_append(retval, &(ctx->quotechar), 1);
+			nx_string_append_throw(retval, &(ctx->quotechar), 1);
 		    }
 		    tmp = nx_string_clone(value.string);
 		    escape_string(tmp, ctx);
-		    nx_string_append(retval, tmp->buf, (int) tmp->len);
+		    nx_string_append_throw(retval, tmp->buf, (int) tmp->len);
 		    nx_string_free(tmp);
 		    if ( ctx->quote_method != NX_CSV_QUOTE_METHOD_NONE )
 		    {
-			nx_string_append(retval, &(ctx->quotechar), 1);
+			nx_string_append_throw(retval, &(ctx->quotechar), 1);
 		    }
 		}
 	    }
@@ -609,18 +609,18 @@ nx_string_t *nx_logdata_to_csv(nx_csv_ctx_t *ctx, nx_logdata_t *logdata)
 		{
 		    if ( ctx->quote_method == NX_CSV_QUOTE_METHOD_ALL )
 		    { // quote everything
-			nx_string_append(retval, &(ctx->quotechar), 1);
-			tmp = nx_string_create(string, -1);
+			nx_string_append_throw(retval, &(ctx->quotechar), 1);
+			tmp = nx_string_create_throw(string, -1);
 			escape_string(tmp, ctx);
-			nx_string_append(retval, tmp->buf, (int) tmp->len);
+			nx_string_append_throw(retval, tmp->buf, (int) tmp->len);
 			nx_string_free(tmp);
-			nx_string_append(retval, &(ctx->quotechar), 1);
+			nx_string_append_throw(retval, &(ctx->quotechar), 1);
 		    }
 		    else
 		    {
-			tmp = nx_string_create(string, -1);
+			tmp = nx_string_create_throw(string, -1);
 			escape_string(tmp, ctx);
-			nx_string_append(retval, tmp->buf, (int) tmp->len);
+			nx_string_append_throw(retval, tmp->buf, (int) tmp->len);
 			nx_string_free(tmp);
 		    }
 		    free(string);

@@ -239,20 +239,26 @@ void nx_ssl_ctx_init(nx_ssl_ctx_t *ctx, apr_pool_t *pool)
     nxlog = nxlog_get();
 
     nx_lock();
-     nx_ssl_init_locking(nxlog);
-     SSL_library_init();
-     SSL_load_error_strings();
-     ERR_load_crypto_strings();
-     OpenSSL_add_all_algorithms();
+    nx_ssl_init_locking(nxlog);
 
-     if ( nx_ssl_ssl_ctx_idx == -1 )
-     {
-	 nx_ssl_ssl_ctx_idx = SSL_get_ex_new_index(0, (void *) "ssl_ctx_idx", 0, 0, 0);
-     }
-     if ( nx_ssl_verify_result_idx == -1 )
-     {
-	 nx_ssl_verify_result_idx = SSL_get_ex_new_index(0, (void *) "verify_result_idx", 0, 0, 0);
-     }
+#if OPENSSL_VERSION_NUMBER < 0x10100000L
+    SSL_library_init();
+#else
+    OPENSSL_init_ssl(0, NULL);
+#endif
+
+    SSL_load_error_strings();
+    ERR_load_crypto_strings();
+    OpenSSL_add_all_algorithms();
+
+    if ( nx_ssl_ssl_ctx_idx == -1 )
+    {
+        nx_ssl_ssl_ctx_idx = SSL_get_ex_new_index(0, (void *) "ssl_ctx_idx", 0, 0, 0);
+    }
+    if ( nx_ssl_verify_result_idx == -1 )
+    {
+        nx_ssl_verify_result_idx = SSL_get_ex_new_index(0, (void *) "verify_result_idx", 0, 0, 0);
+    }
 
     nx_unlock();
 
@@ -399,7 +405,12 @@ SSL *nx_ssl_from_socket(nx_ssl_ctx_t *ctx, apr_socket_t *sock)
 			 ctx->crlfile == NULL ? ctx->crldir : ctx->crlfile);
 	}
     }
+
+#if OPENSSL_VERSION_NUMBER < 0x10100000L
     X509_VERIFY_PARAM_set_flags(ssl_ctx->param, verify_flags);
+#else
+    X509_VERIFY_PARAM_set_flags(SSL_CTX_get0_param(ssl_ctx), verify_flags);
+#endif
 
     if ( ctx->allow_untrusted != TRUE )
     {

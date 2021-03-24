@@ -12,9 +12,9 @@ specified, which will be executed periodically to check for new
 records.
 
 NOTE: The _im_dbi_ and <<om_dbi,om_dbi>> modules support GNU/Linux only
-      because of the libdbi library. The <<im_odbc,im_odbc>> and
-      <<om_odbc,om_odbc>> modules provide native database access on
-      Windows.
+      because of the libdbi library. The _im_odbc_ and
+      _om_odbc_ modules provide native database access on
+      Windows (NXLog EE only).
 
 // tag::driver-pkgs[]
 

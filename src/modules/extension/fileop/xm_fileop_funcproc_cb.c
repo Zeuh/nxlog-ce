@@ -420,11 +420,11 @@ void nx_expr_proc__xm_fileop_file_remove(nx_expr_eval_ctx_t *eval_ctx,
 #endif
 	    if ( idx == NULL )
 	    {
-		dirname = nx_string_create("."NX_DIR_SEPARATOR, -1);
+		dirname = nx_string_create_throw("."NX_DIR_SEPARATOR, -1);
 	    }
 	    else
 	    {
-		dirname = nx_string_create(filename, (int) (idx + 1 - filename));
+		dirname = nx_string_create_throw(filename, (int) (idx + 1 - filename));
 		filename = idx + 1;
 	    }
 	    log_debug("file_remove(): checking for matching files under %s", dirname->buf);
@@ -1265,7 +1265,7 @@ void nx_expr_func__xm_fileop_file_read(nx_expr_eval_ctx_t *eval_ctx UNUSED,
 	return;
     }
 
-    retval->string = nx_string_new_size((size_t) finfo.size);
+    retval->string = nx_string_new_size_throw((size_t) finfo.size);
     retval->string->len = (uint32_t) finfo.size;
     if ( (rv = apr_file_read_full(fd, retval->string->buf, (apr_size_t) finfo.size, NULL)) != APR_SUCCESS )
     {
@@ -1369,11 +1369,11 @@ void nx_expr_func__xm_fileop_file_basename(nx_expr_eval_ctx_t *eval_ctx UNUSED,
 
     if ( idx == NULL )
     {
-	retval->string = nx_string_create(filename, -1);
+	retval->string = nx_string_create_throw(filename, -1);
 	return;
     }
 
-    retval->string = nx_string_create(idx + 1, -1);
+    retval->string = nx_string_create_throw(idx + 1, -1);
 }
 
 
@@ -1421,7 +1421,7 @@ void nx_expr_func__xm_fileop_file_dirname(nx_expr_eval_ctx_t *eval_ctx UNUSED,
 	return;
     }
 
-    retval->string = nx_string_create(filename, (int) (idx - filename));
+    retval->string = nx_string_create_throw(filename, (int) (idx - filename));
 }
 
 
@@ -1551,30 +1551,30 @@ void nx_expr_func__xm_fileop_file_type(nx_expr_eval_ctx_t *eval_ctx UNUSED,
     switch ( finfo.filetype )
     {
 	case APR_REG:
-	    retval->string = nx_string_create("FILE", -1);
+	    retval->string = nx_string_create_throw("FILE", -1);
 	    break;
 	case APR_DIR:
-	    retval->string = nx_string_create("DIR", -1);
+	    retval->string = nx_string_create_throw("DIR", -1);
 	    break;
 	case APR_CHR:
-	    retval->string = nx_string_create("CHAR", -1);
+	    retval->string = nx_string_create_throw("CHAR", -1);
 	    break;
 	case APR_BLK:
-	    retval->string = nx_string_create("BLOCK", -1);
+	    retval->string = nx_string_create_throw("BLOCK", -1);
 	    break;
 	case APR_PIPE:
-	    retval->string = nx_string_create("PIPE", -1);
+	    retval->string = nx_string_create_throw("PIPE", -1);
 	    break;
 	case APR_LNK:
-	    retval->string = nx_string_create("LINK", -1);
+	    retval->string = nx_string_create_throw("LINK", -1);
 	    break;
 	case APR_SOCK:
-	    retval->string = nx_string_create("SOCKET", -1);
+	    retval->string = nx_string_create_throw("SOCKET", -1);
 	    break;
 	case APR_NOFILE:
 	case APR_UNKFILE:
 	default:
-	    retval->string = nx_string_create("UNKNOWN", -1);
+	    retval->string = nx_string_create_throw("UNKNOWN", -1);
 	    break;
     }
 
@@ -1693,7 +1693,7 @@ void nx_expr_func__xm_fileop_dir_temp_get(nx_expr_eval_ctx_t *eval_ctx UNUSED,
     }
 
     retval->defined = TRUE;
-    retval->string = nx_string_create(tmpdir, -1);
+    retval->string = nx_string_create_throw(tmpdir, -1);
     apr_pool_destroy(pool);
 }
 

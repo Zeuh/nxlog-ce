@@ -144,16 +144,16 @@ static void unescape_value(nx_kvp_ctx_t *ctx,
 	switch ( chr )
 	{
 	    case 'n':
-		nx_string_append(dst, "\n", 1);
+		nx_string_append_throw(dst, "\n", 1);
 		return;
 	    case 'r':
-		nx_string_append(dst, "\r", 1);
+		nx_string_append_throw(dst, "\r", 1);
 		return;
 	    case 't':
-		nx_string_append(dst, "\t", 1);
+		nx_string_append_throw(dst, "\t", 1);
 		return;
 	    case 'b':
-		nx_string_append(dst, "\b", 1);
+		nx_string_append_throw(dst, "\b", 1);
 		return;
 	    default:
 		break;
@@ -162,25 +162,25 @@ static void unescape_value(nx_kvp_ctx_t *ctx,
 
     if ( chr == ctx->escapechar )
     {
-	nx_string_append(dst, &ctx->escapechar, 1);
+	nx_string_append_throw(dst, &ctx->escapechar, 1);
 	return;
     }
 
     if ( chr == ctx->valquotechar )
     {
-	nx_string_append(dst, &ctx->valquotechar, 1);
+	nx_string_append_throw(dst, &ctx->valquotechar, 1);
 	return;
     }
 
     if ( (quoted == FALSE) && (chr == ctx->kvpdelimiter) )
     { // only unescape the kvpdelimiter in an unquoted string
-	nx_string_append(dst, &ctx->kvpdelimiter, 1);
+	nx_string_append_throw(dst, &ctx->kvpdelimiter, 1);
 	return;
     }
 
     tmp[0] = ctx->escapechar;
     tmp[1] = chr;
-    nx_string_append(dst, tmp, 2);
+    nx_string_append_throw(dst, tmp, 2);
 }
 
 
@@ -318,7 +318,7 @@ static void parse_kvp(nx_logdata_t *logdata,
 		    }
 		    else
 		    { // append character to value
-			nx_string_append(valuestr, src + pos, 1);
+			nx_string_append_throw(valuestr, src + pos, 1);
 		    }
 		    break;
 
@@ -515,7 +515,7 @@ static void escape_value(nx_string_t *str, nx_kvp_ctx_t *ctx)
 	    {
 		if ( str->bufsize <= str->len + 1 )
 		{
-		    nx_string_ensure_size(str, str->len + 2);
+		    nx_string_ensure_size_throw(str, str->len + 2);
 		}
 		memmove(str->buf + i + 1, str->buf + i, str->len - i);
 		str->buf[i] = escapechar;
@@ -527,7 +527,7 @@ static void escape_value(nx_string_t *str, nx_kvp_ctx_t *ctx)
 	    {
 		if ( str->bufsize <= str->len + 1 )
 		{
-		    nx_string_ensure_size(str, str->len + 2);
+		    nx_string_ensure_size_throw(str, str->len + 2);
 		}
 		memmove(str->buf + i + 2, str->buf + i + 1, str->len - i - 1);
 		str->buf[i] = escapechar;
@@ -550,7 +550,7 @@ static void escape_value(nx_string_t *str, nx_kvp_ctx_t *ctx)
 		{
 		    if ( str->bufsize <= str->len + 1 )
 		    {
-			nx_string_ensure_size(str, str->len + 2);
+			nx_string_ensure_size_throw(str, str->len + 2);
 		    }
 		    memmove(str->buf + i + 2, str->buf + i + 1, str->len - i - 1);
 		    str->buf[i] = ctx->escapechar;
@@ -563,7 +563,7 @@ static void escape_value(nx_string_t *str, nx_kvp_ctx_t *ctx)
 		{
 		    if ( str->bufsize <= str->len + 1 )
 		    {
-			nx_string_ensure_size(str, str->len + 2);
+			nx_string_ensure_size_throw(str, str->len + 2);
 		    }
 		    memmove(str->buf + i + 2, str->buf + i + 1, str->len - i - 1);
 		    str->buf[i] = ctx->escapechar;
@@ -576,7 +576,7 @@ static void escape_value(nx_string_t *str, nx_kvp_ctx_t *ctx)
 		{
 		    if ( str->bufsize <= str->len + 1 )
 		    {
-			nx_string_ensure_size(str, str->len + 2);
+			nx_string_ensure_size_throw(str, str->len + 2);
 		    }
 		    memmove(str->buf + i + 2, str->buf + i + 1, str->len - i - 1);
 		    str->buf[i] = ctx->escapechar;
@@ -589,7 +589,7 @@ static void escape_value(nx_string_t *str, nx_kvp_ctx_t *ctx)
 		{
 		    if ( str->bufsize <= str->len + 1 )
 		    {
-			nx_string_ensure_size(str, str->len + 2);
+			nx_string_ensure_size_throw(str, str->len + 2);
 		    }
 		    memmove(str->buf + i + 2, str->buf + i + 1, str->len - i - 1);
 		    str->buf[i] = ctx->escapechar;
@@ -603,8 +603,8 @@ static void escape_value(nx_string_t *str, nx_kvp_ctx_t *ctx)
     }
     if ( needquote == TRUE )
     {
-	nx_string_prepend(str, &quotechar, 1);
-	nx_string_append(str, &quotechar, 1);
+        nx_string_prepend_throw(str, &quotechar, 1);
+        nx_string_append_throw(str, &quotechar, 1);
     }
 }
 
@@ -650,8 +650,8 @@ nx_string_t *nx_logdata_to_kvp(nx_kvp_ctx_t *ctx, nx_logdata_t *logdata)
 		continue;
 	    }
 
-	    nx_string_append(retval, field->key, -1);
-	    nx_string_append(retval, &kvdelimiter, 1);
+	    nx_string_append_throw(retval, field->key, -1);
+	    nx_string_append_throw(retval, &kvdelimiter, 1);
 
 	    ASSERT(field->value != NULL);
 	    if ( field->value->defined == FALSE )
@@ -665,7 +665,7 @@ nx_string_t *nx_logdata_to_kvp(nx_kvp_ctx_t *ctx, nx_logdata_t *logdata)
 		    {
 			tmp = nx_string_clone(field->value->string);
 			escape_value(tmp, ctx);
-			nx_string_append(retval, tmp->buf, (int) tmp->len);
+			nx_string_append_throw(retval, tmp->buf, (int) tmp->len);
 			nx_string_free(tmp);
 		    }
 		}
@@ -674,13 +674,13 @@ nx_string_t *nx_logdata_to_kvp(nx_kvp_ctx_t *ctx, nx_logdata_t *logdata)
 		    string = nx_value_to_string(field->value);
 		    if ( string != NULL )
 		    {
-			nx_string_append(retval, string, -1);
+			nx_string_append_throw(retval, string, -1);
 			free(string);
 			string = NULL;
 		    }
 		}
 	    }
-	    nx_string_append(retval, &kvpdelimiter, 1);
+	    nx_string_append_throw(retval, &kvpdelimiter, 1);
 	}
     }
     catch(e)

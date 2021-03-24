@@ -15,7 +15,7 @@ COMPAREFILE: tmp/output test.log
 REMOVE: tmp/output
 
 STARTDAEMON: modules/input/tcp/binarytest.conf
-SLEEP: 3 
+SLEEP: 4 
 STOPDAEMON: modules/input/tcp/binarytest.conf
 COMPAREFILE: tmp/output test.log
 REMOVE: tmp/output

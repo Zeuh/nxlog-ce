@@ -6,8 +6,10 @@
  */
 
 #include "../../../common/module.h"
+#include "../../../common/alloc.h"
 #include "xml.h"
 
+#include <apr_lib.h>
 #include <expat.h>
 
 #define NX_LOGMODULE NX_LOGMODULE_CORE
@@ -47,14 +49,14 @@ static void xml_start_handler(void *data, const char *el, const char **attr UNUS
     {
 	if ( ctx->value == NULL )
 	{
-	    ctx->value = nx_string_create("<", 1);
+	    ctx->value = nx_string_create_throw("<", 1);
 	}
 	else
 	{
-	    nx_string_append(ctx->value, "<", 1);
+	    nx_string_append_throw(ctx->value, "<", 1);
 	}
-	nx_string_append(ctx->value, el, -1);
-	nx_string_append(ctx->value, ">", 1);
+	nx_string_append_throw(ctx->value, el, -1);
+	nx_string_append_throw(ctx->value, ">", 1);
     }
 }
 
@@ -93,14 +95,14 @@ static void xml_end_handler(void *data, const char *el)
     {
 	if ( ctx->value == NULL )
 	{
-	    ctx->value = nx_string_create("</", 2);
+	    ctx->value = nx_string_create_throw("</", 2);
 	}
 	else
 	{
-	    nx_string_append(ctx->value, "</", 2);
+	    nx_string_append_throw(ctx->value, "</", 2);
 	}
-	nx_string_append(ctx->value, el, -1);
-	nx_string_append(ctx->value, ">", 1);
+	nx_string_append_throw(ctx->value, el, -1);
+	nx_string_append_throw(ctx->value, ">", 1);
     }
 
     (ctx->depth)--;
@@ -122,7 +124,7 @@ static void xml_char_data_handler(void *data, const char *s, int len)
 	}
 	else
 	{
-	    nx_string_append(ctx->value, s, len);
+	    nx_string_append_throw(ctx->value, s, len);
 	}
     }
 }
@@ -135,8 +137,10 @@ void nx_xml_parse(nx_xml_parser_ctx_t *ctx,
     XML_Parser xp;
     nx_exception_t e;
 
+    ASSERT(ctx != NULL);
     ASSERT(ctx->logdata != NULL);
 
+    ctx->depth = 0;
     xp = XML_ParserCreateNS("UTF-8", NS_SEPARATOR);
     //xp = XML_ParserCreate("UTF-8");
     if ( xp == NULL )
@@ -193,7 +197,7 @@ nx_string_t *nx_logdata_to_xml(nx_xml_parser_ctx_t *ctx)
     ASSERT(ctx->logdata != NULL);
 
     //retval = nx_string_create("<?xml version=\"1.0\" encoding=\"UTF-8\"?><event>", 45);
-    retval = nx_string_create("<Event>", 7);
+    retval = nx_string_create_throw("<Event>", 7);
 
     for ( field = NX_DLIST_FIRST(&(ctx->logdata->fields));
 	  field != NULL;
@@ -210,30 +214,30 @@ nx_string_t *nx_logdata_to_xml(nx_xml_parser_ctx_t *ctx)
 
 	if ( field->value->defined == FALSE )
 	{
-	    nx_string_append(retval, "<", 1);
-	    nx_string_append(retval, field->key, -1);
-	    nx_string_append(retval, "/>", 2);
+	    nx_string_append_throw(retval, "<", 1);
+	    nx_string_append_throw(retval, field->key, -1);
+	    nx_string_append_throw(retval, "/>", 2);
 	}
 	else
 	{
-	    nx_string_append(retval, "<", 1);
-	    nx_string_append(retval, field->key, -1);
-	    nx_string_append(retval, ">", 1);
+	    nx_string_append_throw(retval, "<", 1);
+	    nx_string_append_throw(retval, field->key, -1);
+	    nx_string_append_throw(retval, ">", 1);
 
 	    switch ( field->value->type )
 	    {
 		case NX_VALUE_TYPE_BOOLEAN:
 		    if ( field->value->boolean == TRUE )
 		    {
-			nx_string_append(retval, "TRUE", 4);
+			nx_string_append_throw(retval, "TRUE", 4);
 		    }
 		    else
 		    {
-			nx_string_append(retval, "FALSE", 5);
+			nx_string_append_throw(retval, "FALSE", 5);
 		    }
 		    break;
 		case NX_VALUE_TYPE_INTEGER:
-		    nx_string_append(retval, intstr,
+		    nx_string_append_throw(retval, intstr,
 				     apr_snprintf(intstr, sizeof(intstr), "%"APR_INT64_T_FMT,
 						  field->value->integer));
 		    break;
@@ -244,45 +248,45 @@ nx_string_t *nx_logdata_to_xml(nx_xml_parser_ctx_t *ctx)
 			switch ( field->value->string->buf[i] )
 			{
 			    case '\"':
-				nx_string_append(retval, field->value->string->buf + start,
+				nx_string_append_throw(retval, field->value->string->buf + start,
 						 i - start);
-				nx_string_append(retval, "&quot;", 6);
+				nx_string_append_throw(retval, "&quot;", 6);
 				start = i + 1;
 				break;
 			    case '\'':
-				nx_string_append(retval, field->value->string->buf + start,
+				nx_string_append_throw(retval, field->value->string->buf + start,
 						 i - start);
-				nx_string_append(retval, "&apos;", 6);
+				nx_string_append_throw(retval, "&apos;", 6);
 				start = i + 1;
 				break;
 			    case '<':
-				nx_string_append(retval, field->value->string->buf + start,
+				nx_string_append_throw(retval, field->value->string->buf + start,
 						 i - start);
-				nx_string_append(retval, "&lt;", 4);
+				nx_string_append_throw(retval, "&lt;", 4);
 				start = i + 1;
 				break;
 			    case '>':
-				nx_string_append(retval, field->value->string->buf + start,
+				nx_string_append_throw(retval, field->value->string->buf + start,
 						 i - start);
-				nx_string_append(retval, "&gt;", 4);
+				nx_string_append_throw(retval, "&gt;", 4);
 				start = i + 1;
 				break;
 			    case '&':
-				nx_string_append(retval, field->value->string->buf + start,
+				nx_string_append_throw(retval, field->value->string->buf + start,
 						 i - start);
-				nx_string_append(retval, "&amp;", 5);
+				nx_string_append_throw(retval, "&amp;", 5);
 				start = i + 1;
 				break;
 			    case '\r':
-				nx_string_append(retval, field->value->string->buf + start,
+				nx_string_append_throw(retval, field->value->string->buf + start,
 						 i - start);
-				nx_string_append(retval, "&#xD;", 5);
+				nx_string_append_throw(retval, "&#xD;", 5);
 				start = i + 1;
 				break;
 			    case '\n':
-				nx_string_append(retval, field->value->string->buf + start,
+				nx_string_append_throw(retval, field->value->string->buf + start,
 						 i - start);
-				nx_string_append(retval, "&#xA;", 5);
+				nx_string_append_throw(retval, "&#xA;", 5);
 				start = i + 1;
 				break;
 			    default:
@@ -291,20 +295,20 @@ nx_string_t *nx_logdata_to_xml(nx_xml_parser_ctx_t *ctx)
 		    }
 		    if ( i > start )
 		    {
-			nx_string_append(retval, field->value->string->buf + start,
+			nx_string_append_throw(retval, field->value->string->buf + start,
 				     i - start);
 		    }
 		    break;
 		default:
 		    //TODO: escape?
 		    value = nx_value_to_string(field->value);
-		    nx_string_append(retval, value, -1);
+		    nx_string_append_throw(retval, value, -1);
 		    free(value);
 		    break;
 	    }
-	    nx_string_append(retval, "</", 2);
-	    nx_string_append(retval, field->key, -1);
-	    nx_string_append(retval, ">", 1);
+	    nx_string_append_throw(retval, "</", 2);
+	    nx_string_append_throw(retval, field->key, -1);
+	    nx_string_append_throw(retval, ">", 1);
 	}
     }
 

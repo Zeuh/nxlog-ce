@@ -177,7 +177,7 @@ nx_value_t *nx_value_init_string(nx_value_t *value, const char *str)
     ASSERT(value != NULL);
 
     value->type = NX_VALUE_TYPE_STRING;
-    value->string = nx_string_create(str, -1);
+    value->string = nx_string_create_throw(str, -1);
     value->defined = TRUE;
     ASSERT(value->string != NULL);
 
@@ -194,7 +194,7 @@ nx_value_t *nx_value_new_string(const char *str)
 
     retval = malloc(sizeof(nx_value_t));
     retval->type = NX_VALUE_TYPE_STRING;
-    retval->string = nx_string_create(str, -1);
+    retval->string = nx_string_create_throw(str, -1);
     retval->defined = TRUE;
     ASSERT(retval->string != NULL);
 

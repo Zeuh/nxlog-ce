@@ -10,6 +10,7 @@ else
     echo "please install the lsb-release package";
     exit 1;
 fi
+
 ARCH=`dpkg --print-architecture`
 
 (
@@ -46,6 +47,38 @@ ARCH=`dpkg --print-architecture`
     fi
 
 )
+RC=$?
+
+if [ "$RC" -eq "1" ]; then
+	exit 1
+fi
+
+(
+cd ../..
+FILES="";
+
+for i in `cat packaging/debian/files | grep -v -e .buildinfo -e dbg| awk '{print $1}' | sort`; do
+      # skip empty deb packages
+      if test `stat --printf="%s" ../$i` -ge 2000; then
+          FILES="${FILES} ../${i}"
+      else
+          # Check if needed
+          rm -f $i
+      fi
+    done
+
+filename="nxlog-ce_${VERSION}_$( echo ${DISTRO} | tr "-" "_")_${ARCH}.deb"
+printf "FILENAME: ${filename}\n" > ../module_list.txt
+
+for my_file in `echo "${FILES}" | sort`; do
+        echo ${filename}  >> ../module_list.txt
+        #need to catch the exit code from dpkg
+        (s=/tmp/.$$_`hexdump -n 2 -e '/2 "%u"' /dev/urandom`;((dpkg -c ${my_file}; echo $?>$s) | (sed 's/^.*\/modules\/\(input\|output\|extension\|processor\)\/\([^/ ]*\)\.so.*$/ \1: \2/;tx;d;:x') | (sort >> ../module_list.txt)); exit $(cat $s; rm $s)) || printf "make module_list.txt failed\nMARK: UNSTABLE"
+        echo "" >> ../module_list.txt
+    done
+)
+
+
 RC=$?
 rm -f $DEBDIR
 if test -f changelog; then

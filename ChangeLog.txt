@@ -1,3 +1,16 @@
+* 2021-01-06 2.11.2190
+  An error causing systemctl stop to leave nxlog running has been fixed
+  Build  error on initial build without documentation has been fixed
+  om_file data loss on log rotation has been fixed
+  om_udp hang on reconnect has been fixed
+  Memory leak caused by oversize strings has been fixed
+  Docker build has been added
+  Debian 10 Buster build has been added
+  CentOS/Redhat 8 build has been added
+  Ubuntu 20.04 build has been added
+  Debian Wheezy build has been dropped
+  CentOS/Redhat 6 build has been dropped
+  Ubuntu 14.04 build has been dropped
 * 2018-05-03 2.10.2102
   Implemented Listen mode for om_tcp which enables clients to connect to it.
 * 2016-07-05 2.9.1716

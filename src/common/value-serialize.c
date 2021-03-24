@@ -241,7 +241,7 @@ nx_value_t *nx_value_from_membuf(const char *buf,
 		    offs += 4;
 		    if ( offs + len <= bufsize )
 		    {
-			retval->string = nx_string_create(buf + offs, (int) len);
+			retval->string = nx_string_create_throw(buf + offs, (int) len);
 			offs += len;
 		    }
 		    else

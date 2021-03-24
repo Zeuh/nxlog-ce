@@ -105,6 +105,19 @@ void nx_logdata_append_logline(nx_logdata_t *logdata,
     ASSERT(ptr != NULL);
     ASSERT(logdata->raw_event != NULL);
 
+    uint32_t ptr_len = (uint32_t)strlen(ptr);
+    if (len > (int)ptr_len)
+    {
+	len = ptr_len;
+    }
+    uint32_t appended_len = ptr_len + logdata->raw_event->len;
+    if ( (len < 0 && appended_len > nx_string_get_limit()) || len > (int)nx_string_get_limit() )
+    {
+	len = (int) ( nx_string_get_limit() - logdata->raw_event->len );
+	log_warn("nx_string truncated to limit length %d at nx_logdata_append_logline(), original length is %d",
+		nx_string_get_limit(), appended_len);
+    }
+
     nx_string_append(logdata->raw_event, ptr, len);
 }
 

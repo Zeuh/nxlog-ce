@@ -7,14 +7,33 @@
 
 #include <apr_lib.h>
 #include <stdlib.h>
+#include <stdio.h>
 
 #include "error_debug.h"
 #include "exception.h"
 #include "str.h"
+#include "alloc.h"
 
 #define NX_LOGMODULE NX_LOGMODULE_CORE
 
 static uint32_t _string_limit = NX_STRING_DEFAULT_LIMIT;
+
+#define nx_string_size_error(ex_throw, len, limit) \
+    if(ex_throw){throw_msg("oversized string (%u), limit is %u bytes", len, limit);}\
+    else{log_warn("truncating oversized string (%u) to StringLimit (%u)", len, limit);}
+
+void nx_string_set_limit(uint32_t limit)
+{
+    if ( (limit > 512) && (limit < 1024*1024*1024) )
+    {
+	_string_limit = limit;
+    }
+    else
+    {
+	throw_msg("bogous string limit: %u", limit);
+    }
+}
+
 
 
 uint32_t nx_string_get_limit()
@@ -73,7 +92,7 @@ nx_string_t *nx_string_new()
 
 
 
-nx_string_t *nx_string_new_size(size_t len)
+static nx_string_t *_nx_string_new_size(size_t len, boolean ex_throw)
 {
     nx_string_t *retval;
 
@@ -84,7 +103,8 @@ nx_string_t *nx_string_new_size(size_t len)
 
     if ( len > _string_limit )
     {
-	throw_msg("oversized string, limit is %d bytes", _string_limit);
+	nx_string_size_error(ex_throw, len, _string_limit);
+	len = _string_limit;
     }
 
     retval = malloc(sizeof(nx_string_t));
@@ -97,9 +117,18 @@ nx_string_t *nx_string_new_size(size_t len)
     return ( retval );
 }
 
+nx_string_t *nx_string_new_size(size_t len)
+{
+    return _nx_string_new_size(len, FALSE);
+}
+
+nx_string_t *nx_string_new_size_throw(size_t len)
+{
+    return _nx_string_new_size(len, TRUE);
+}
 
 
-nx_string_t *nx_string_create(const char *src, int len)
+static nx_string_t *_nx_string_create(const char *src, int len, boolean ex_throw)
 {
     nx_string_t *retval;
 
@@ -111,11 +140,14 @@ nx_string_t *nx_string_create(const char *src, int len)
     }
     if ( len > (int) _string_limit )
     {
-	throw_msg("oversized string, limit is %d bytes", _string_limit);
+	nx_string_size_error(ex_throw, (size_t)len, _string_limit);
+	len = (int)_string_limit;
     }
 
     retval = malloc(sizeof(nx_string_t));
+    ASSERT(retval);
     retval->buf = malloc((size_t) len + 1);
+    ASSERT(retval->buf);
     retval->bufsize = (uint32_t) len + 1;
     retval->len = (uint32_t) len;
     retval->flags = 0;
@@ -126,8 +158,19 @@ nx_string_t *nx_string_create(const char *src, int len)
 }
 
 
+nx_string_t *nx_string_create(const char *src, int len)
+{
+    return _nx_string_create(src, len, FALSE);
+}
 
-nx_string_t *nx_string_create_owned(char *src, int len)
+
+nx_string_t *nx_string_create_throw(const char *src, int len)
+{
+    return _nx_string_create(src, len, TRUE);
+}
+
+
+static nx_string_t *_nx_string_create_owned(char *src, int len, boolean ex_throw)
 {
     nx_string_t *retval;
 
@@ -139,7 +182,8 @@ nx_string_t *nx_string_create_owned(char *src, int len)
     }
     if ( len > (int) _string_limit )
     {
-	throw_msg("oversized string, limit is %d bytes", _string_limit);
+	nx_string_size_error(ex_throw, (size_t)len, _string_limit);
+	len = (int)_string_limit;
     }
 
     retval = malloc(sizeof(nx_string_t));
@@ -149,6 +193,20 @@ nx_string_t *nx_string_create_owned(char *src, int len)
     retval->flags = 0;
 
     return ( retval );
+}
+
+
+
+nx_string_t *nx_string_create_owned(char *src, int len)
+{
+    return _nx_string_create_owned(src, len, FALSE);
+}
+
+
+
+nx_string_t *nx_string_create_owned_throw(char *src, int len)
+{
+    return _nx_string_create_owned(src, len, TRUE);
 }
 
 
@@ -168,7 +226,7 @@ nx_string_t *nx_string_init_const(nx_string_t *dst, const char *src)
 
 
 
-static void ensure_size(nx_string_t *dst, size_t len)
+static void ensure_size(nx_string_t *dst, size_t len, boolean ex_throw)
 {
     apr_size_t newsize;
     
@@ -179,7 +237,8 @@ static void ensure_size(nx_string_t *dst, size_t len)
 
     if ( len > _string_limit )
     {
-	throw_msg("string limit (%d bytes) reached", _string_limit);
+	nx_string_size_error(ex_throw, len, _string_limit);
+	len = _string_limit;
     }
 
     if ( dst->bufsize < 1024 )
@@ -202,33 +261,54 @@ static void ensure_size(nx_string_t *dst, size_t len)
     ASSERT(dst->buf != NULL);
 
     dst->buf = realloc(dst->buf, dst->bufsize + len);
+    ASSERT(dst->buf != NULL);
     dst->bufsize += (uint32_t) len;
 }
 
 
 
-void nx_string_ensure_size(nx_string_t *str, size_t len)
+static void _nx_string_ensure_size(nx_string_t *str, size_t len, boolean ex_throw)
 {
     ASSERT(str != NULL);
     ASSERT(len > 0);
 
-    ensure_size(str, len);
+    ensure_size(str, len, ex_throw);
+}
+
+
+void nx_string_ensure_size(nx_string_t *str, size_t len)
+{
+    _nx_string_ensure_size(str, len, FALSE);
+}
+
+
+void nx_string_ensure_size_throw(nx_string_t *str, size_t len)
+{
+    _nx_string_ensure_size(str, len, TRUE);
 }
 
 
 
-static void set_len(nx_string_t *dst, size_t len)
+static void set_len(nx_string_t *dst, size_t len, boolean ex_throw)
 {
     if ( (dst->bufsize > 1024) && (dst->bufsize > len) )
     {
+	if (len >= _string_limit)
+	{
+	    nx_string_size_error(ex_throw, len, _string_limit);
+	    len = _string_limit;
+	}
 	free(dst->buf);
 	dst->buf = malloc(len);
+	ASSERT(dst->buf);
 	dst->bufsize = (uint32_t) len;
 	dst->flags = 0;
+	dst->len = 0;
+	dst->buf[dst->len] = '\0';
     }
     else if ( dst->bufsize <= len )
     {
-	ensure_size(dst, len);
+	ensure_size(dst, len, ex_throw);
     }
 }
 
@@ -239,7 +319,7 @@ static void set_len(nx_string_t *dst, size_t len)
  * dst must be initialized
  */
 
-nx_string_t *nx_string_append(nx_string_t *dst, const char *src, int srclen)
+static nx_string_t *_nx_string_append(nx_string_t *dst, const char *src, int srclen, boolean ex_throw)
 {
     ASSERT(dst != NULL);
     ASSERT(src != NULL);
@@ -254,86 +334,97 @@ nx_string_t *nx_string_append(nx_string_t *dst, const char *src, int srclen)
 	return ( dst );
     }
 
-    if ( dst->len + (size_t) srclen + 1 > _string_limit )
-    {
-	uint32_t len;
+    ensure_size(dst, dst->len + (size_t) srclen + 1, ex_throw);
 
-	len = _string_limit - 1;
-	if ( dst->len < len )
+    // calculate new sizes
+    if (dst->len + (uint32_t) srclen >= dst->bufsize)
 	{
-	    ensure_size(dst, len + 1);
-	    memcpy(dst->buf + dst->len, src, (apr_size_t) (len - dst->len));
-	    dst->len = len;
-	    dst->buf[dst->len] = '\0';
-	    log_warn("string limit (%u) exceeded while trying to append", _string_limit);
+	srclen = (int)(dst->bufsize - dst->len - 1);
 	}
-	// else silently discard since we have probably warned already
-    }
-    else
-    {
-	ensure_size(dst, dst->len + (size_t) srclen + 1);
+
         memcpy(dst->buf + dst->len, src, (apr_size_t) srclen);
 	dst->len += (uint32_t) srclen;
+
+    ASSERT(dst->len < dst->bufsize);
 	dst->buf[dst->len] = '\0';
-    }
 
     return ( dst );
 }
+
+
+
+nx_string_t *nx_string_append(nx_string_t *dst, const char *src, int srclen)
+{
+    return _nx_string_append(dst, src, srclen, FALSE);
+}
+
+
+
+nx_string_t *nx_string_append_throw(nx_string_t *dst, const char *src, int srclen)
+{
+    return _nx_string_append(dst, src, srclen, TRUE);
+}
+
+
+
+static nx_string_t *_nx_string_prepend(nx_string_t *dst, const char *src, int srclen, boolean ex_throw)
+{
+    ASSERT(dst != NULL);
+    ASSERT(src != NULL);
+    ASSERT(!(dst->flags & NX_STRING_FLAG_CONST));
+
+    if ( srclen < 0 )
+    {
+	srclen = (int) strlen(src);
+    }
+    else if ( srclen == 0 )
+    {
+	return ( dst );
+    }
+
+    ensure_size(dst, dst->len + (size_t) srclen + 1, ex_throw);
+
+    // calculate new sizes
+    if ((uint32_t)srclen < dst->bufsize)
+	{
+	if ((uint32_t)srclen + dst->len >= dst->bufsize)
+	    {
+	    dst->len = dst->bufsize - (uint32_t)srclen - 1;
+	}
+	    }
+	    else
+	    {
+	dst->len = 0;
+	srclen = (int)(dst->bufsize) - 1;
+	    }
+
+    memmove(dst->buf + srclen, dst->buf, (apr_size_t) dst->len);
+    memcpy(dst->buf, src, (apr_size_t) srclen);
+    dst->len += (uint32_t) srclen;
+
+    ASSERT(dst->len < dst->bufsize);
+	    dst->buf[dst->len] = '\0';
+
+    return ( dst );
+	}
 
 
 
 nx_string_t *nx_string_prepend(nx_string_t *dst, const char *src, int srclen)
 {
-    ASSERT(dst != NULL);
-    ASSERT(src != NULL);
-    ASSERT(!(dst->flags & NX_STRING_FLAG_CONST));
-
-    if ( srclen < 0 )
-    {
-	srclen = (int) strlen(src);
-    }
-    else if ( srclen == 0 )
-    {
-	return ( dst );
+    return _nx_string_prepend(dst, src, srclen, FALSE);
     }
 
-    if ( dst->len + (size_t) srclen + 1 > _string_limit )
-    {
-	uint32_t len;
 
-	len = _string_limit - 1;
-	if ( dst->len < len )
-	{
-	    ensure_size(dst, len + 1);
-	    if ( srclen > _string_limit )
-	    {
-		memcpy(dst->buf, src, (size_t) len);
-	    }
-	    else
-	    {
-		memmove(dst->buf + srclen, dst->buf, (size_t) len - srclen);
-		memcpy(dst->buf, src, (size_t) srclen);
-	    }
-	    dst->len = len;
-	    dst->buf[dst->len] = '\0';
-	    log_warn("string limit (%u) exceeded while trying to preppend", _string_limit);
-	}
-	// else silently discard since we have probably warned already
-    }
-    else
+
+nx_string_t *nx_string_prepend_throw(nx_string_t *dst, const char *src, int srclen)
     {
-	ensure_size(dst, dst->len + (size_t) srclen + 1);
-	memmove(dst->buf + srclen, dst->buf, (size_t) dst->len);
-	memcpy(dst->buf, src, (size_t) srclen);
-	dst->len += (uint32_t) srclen;
-	dst->buf[dst->len] = '\0';
-    }
-    return ( dst );
+    return _nx_string_prepend(dst, src, srclen, TRUE);
 }
 
 
 
-nx_string_t *nx_string_set(nx_string_t *dst, const char *src, int srclen)
+static nx_string_t *_nx_string_set(nx_string_t *dst, const char *src, int srclen, boolean ex_throw)
 {
     ASSERT(dst != NULL);
     ASSERT(src != NULL);
@@ -344,7 +435,7 @@ nx_string_t *nx_string_set(nx_string_t *dst, const char *src, int srclen)
 	srclen = (int) strlen(src);
     }
 
-    set_len(dst, (size_t) srclen + 1);
+    set_len(dst, (size_t) srclen + 1, ex_throw);
     if ( srclen > 0 )
     {
 	memcpy(dst->buf, src, (apr_size_t) srclen);
@@ -353,6 +444,18 @@ nx_string_t *nx_string_set(nx_string_t *dst, const char *src, int srclen)
     dst->buf[dst->len] = '\0';
 
     return ( dst );
+}
+
+
+nx_string_t *nx_string_set(nx_string_t *dst, const char *src, int srclen)
+{
+    return _nx_string_set(dst, src, srclen, FALSE);
+}
+
+
+nx_string_t *nx_string_set_throw(nx_string_t *dst, const char *src, int srclen)
+{
+    return _nx_string_set(dst, src, srclen, TRUE);
 }
 
 
@@ -371,7 +474,7 @@ nx_string_t *nx_string_clone(const nx_string_t *str)
 	log_warn("truncating oversized string (%u) to StringLimit (%u) in nx_string_clone()", len, _string_limit);
 	len = _string_limit - 1;
     }
-    retval = nx_string_new_size(len + 1);
+    retval = _nx_string_new_size(len + 1, TRUE);
     retval->flags = 0;
     retval->len = len;
     memcpy(retval->buf, str->buf, len);
@@ -397,11 +500,11 @@ nx_string_t *nx_string_sprintf(nx_string_t 	*str,
     if ( str != NULL )
     {
 	retval = str;
-	set_len(str, (size_t) len + 1);
+	set_len(str, (size_t) len + 1, TRUE);
     }
     else
     {
-	retval = nx_string_new_size((size_t) len + 1);
+	retval = nx_string_new_size_throw((size_t) len + 1);
     }
     va_start(ap, fmt);
     ASSERT(apr_vsnprintf(retval->buf, (apr_size_t) len + 1, fmt, ap) == len);
@@ -427,14 +530,14 @@ nx_string_t *nx_string_sprintf_append(nx_string_t 	*str,
 
     if ( str->len + (size_t) len + 1 > _string_limit )
     {
-	len = _string_limit - 1;
-	if ( str->len < len )
+	len = (int) _string_limit - 1;
+	if ( str->len < (uint32_t) len )
 	{
 	    log_warn("string limit (%u) exceeded while trying to append", _string_limit);
 	}
     }
 
-    ensure_size(str, str->len + (size_t) len + 1);
+    ensure_size(str, str->len + (size_t) len + 1, TRUE);
     
     va_start(ap, fmt);
     ASSERT(apr_vsnprintf(str->buf + str->len, (apr_size_t) len + 1, fmt, ap) == len);
@@ -443,7 +546,6 @@ nx_string_t *nx_string_sprintf_append(nx_string_t 	*str,
 
     return ( str );
 }
-
 
 
 nx_string_t *nx_string_escape(nx_string_t *str)
@@ -464,7 +566,7 @@ nx_string_t *nx_string_escape(nx_string_t *str)
 		case '"':
 		    if ( str->bufsize <= str->len + 1 )
 		    {
-			ensure_size(str, str->len + 2);
+			ensure_size(str, str->len + 2, TRUE);
 		    }
 		    memmove(str->buf + i + 1, str->buf + i, str->len - i);
 		    str->buf[i] = '\\';
@@ -475,7 +577,7 @@ nx_string_t *nx_string_escape(nx_string_t *str)
 		case '\n':
 		    if ( str->bufsize <= str->len + 1 )
 		    {
-			ensure_size(str, str->len + 2);
+			ensure_size(str, str->len + 2, TRUE);
 		    }
 		    memmove(str->buf + i + 2, str->buf + i + 1, str->len - i - 1);
 		    str->buf[i] = '\\';
@@ -487,7 +589,7 @@ nx_string_t *nx_string_escape(nx_string_t *str)
 		case '\r':
 		    if ( str->bufsize <= str->len + 1 )
 		    {
-			ensure_size(str, str->len + 2);
+			ensure_size(str, str->len + 2, TRUE);
 		    }
 		    memmove(str->buf + i + 2, str->buf + i + 1, str->len - i - 1);
 		    str->buf[i] = '\\';
@@ -499,7 +601,7 @@ nx_string_t *nx_string_escape(nx_string_t *str)
 		case '\t':
 		    if ( str->bufsize <= str->len + 1 )
 		    {
-			ensure_size(str, str->len + 2);
+			ensure_size(str, str->len + 2, TRUE);
 		    }
 		    memmove(str->buf + i + 2, str->buf + i + 1, str->len - i - 1);
 		    str->buf[i] = '\\';
@@ -511,7 +613,7 @@ nx_string_t *nx_string_escape(nx_string_t *str)
 		case '\b':
 		    if ( str->bufsize <= str->len + 1 )
 		    {
-			ensure_size(str, str->len + 2);
+			ensure_size(str, str->len + 2, TRUE);
 		    }
 		    memmove(str->buf + i + 2, str->buf + i + 1, str->len - i - 1);
 		    str->buf[i] = '\\';
@@ -742,6 +844,12 @@ static const int32_t _nx_trailing_bytes_for_utf8[256] = {
 static const uint32_t _nx_offsets_from_utf8[6] = { 0x00000000UL, 0x00003080UL, 0x000E2080UL, 
 						   0x03C82080UL, 0xFA082080UL, 0x82082080UL };
 
+
+/**
+ * Gets pointer to next UTF-8 character in the string after current character.
+ * (_nx_trailing_bytes_for_utf8[ch] + 1) gives a number of bytes of the current
+ * UTF-8 character, where 'ch' is the first byte of the current character.
+ */
 
 #define nx_utf8_next_char(p) (char *)((p) + _nx_trailing_bytes_for_utf8[(int32_t )(*p)] + 1)
 
