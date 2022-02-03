@@ -1,0 +1,12 @@
+.libs
+*.o
+*.so
+*.lo
+*.la
+.libs
+.deps
+Makefile
+Makefile.in
+expr-xm_python-funcproc.[ch]
+*.pyc
+

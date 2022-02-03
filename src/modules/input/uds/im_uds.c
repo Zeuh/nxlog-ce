@@ -94,7 +94,7 @@ static void im_uds_config(nx_module_t *module)
 	    {
 		nx_conf_error(curr, "uds is already defined");
 	    }
-	    imconf->sun_path = apr_pstrdup(module->pool, curr->args);
+	    imconf->sun_path = nx_cfg_unquote_string(curr, module->pool);
 	}
 	else if ( strcasecmp(curr->directive, "InputType") == 0 )
 	{

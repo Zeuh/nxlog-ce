@@ -40,6 +40,14 @@ NX_DLIST_HEAD(nx_module_input_func_list_t, nx_module_input_func_decl_t);
 typedef struct nx_module_output_func_list_t nx_module_output_func_list_t;
 NX_DLIST_HEAD(nx_module_output_func_list_t, nx_module_output_func_decl_t);
 
+typedef struct nx_ctx_data_t nx_ctx_data_t;
+
+struct nx_ctx_data_t
+{
+    char *key;
+    void *data;
+    nx_ctx_data_t *next;
+};
 
 typedef struct nx_ctx_t
 {
@@ -80,6 +88,9 @@ typedef struct nx_ctx_t
     nx_expr_func_list_t *expr_funcs; 	///< list of registered functions
     nx_expr_proc_list_t *expr_procs;	///< list of registered procedures
     nx_module_t		*coremodule;
+    nx_ctx_data_t       *data;		///< nx ctx data
+
+    boolean		escape_glob_patterns;   ///< global parameter for any use of apr_fnmatch() (APR_FNM_NOESCAPE usage)
 } nx_ctx_t;
 
 nx_ctx_t *nx_ctx_new();
@@ -99,5 +110,8 @@ void nx_module_register_exports(const nx_ctx_t *ctx, nx_module_t *module);
 void nx_module_load_dso(nx_module_t *module,
 			const nx_ctx_t *ctx,
 			const char *dsopath);
+
+void * nx_ctx_data_get(nx_ctx_t * ctx, const char * key);
+void nx_ctx_data_set(nx_ctx_t * ctx, const char * key, void *data);
 
 #endif	/* __NX_CTX_H */

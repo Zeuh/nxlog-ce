@@ -5,8 +5,9 @@ set -e
 case "$1" in
 
 	remove)
-	    if test -f /var/run/nxlog/nxlog.pid; then
-		/etc/init.d/nxlog stop
+	    if systemctl is-active --quiet nxlog; then
+		systemctl stop nxlog >/dev/null 2>&1
+		systemctl disable nxlog
 	    fi
 	;;
 

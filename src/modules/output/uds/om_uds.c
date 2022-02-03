@@ -145,7 +145,7 @@ static void om_uds_config(nx_module_t *module)
 	    {
 		nx_conf_error(curr, "uds is already defined");
 	    }
-	    omconf->sun_path = apr_pstrdup(module->pool, curr->args);
+	    omconf->sun_path = nx_cfg_unquote_string(curr, module->pool);
 	}
 	else if ( strcasecmp(curr->directive, "OutputType") == 0 )
 	{

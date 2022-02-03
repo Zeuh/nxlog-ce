@@ -27,6 +27,9 @@ typedef struct nx_ssl_ctx_t
     const char		*cadir; 	///< Directory containing CA files for cert verification
     const char		*crlfile; 	///< CRL filename for cert verification
     const char		*crldir; 	///< Directory containing CRL files for cert verification
+    const char		*sni;		///< Non-NULL if Server Name Indication is needed
+    SSL_CTX		*ssl_ctx;
+    boolean		compression;	///< enable compression if compression if TRUE
     int			verify_result;  ///< result of the certificate verification
 } nx_ssl_ctx_t;
 
@@ -37,9 +40,11 @@ void nx_ssl_error(boolean printerror,
 
 int nx_ssl_check_io_error(SSL *ssl, int retval);
 void nx_ssl_ctx_init(nx_ssl_ctx_t *ctx, apr_pool_t *pool);
-SSL *nx_ssl_from_socket(nx_ssl_ctx_t *ctx, apr_socket_t *sock);
+SSL *nx_ssl_from_socket(nx_ssl_ctx_t *ctx, apr_socket_t *sock, long options, const char* cipher_list);
+SSL *nx_ssl_from_socket_ex(nx_ssl_ctx_t *ctx, apr_socket_t *sock, long options, const char* cipher_list, int bio_flag);
 int nx_ssl_read(SSL *ssl, char *buf, int *size);
 int nx_ssl_write(SSL *ssl, const char *buf, int *size);
 void nx_ssl_destroy(SSL **ssl);
+long nx_ssl_parse_protocol(const char *str);
 
 #endif	/* __NX_SSL_H */

@@ -11,9 +11,9 @@
 
 #include "../../../common/module.h"
 #include "xm_perl.h"
+#include "nx_perl_ss.h"
 
 #define NX_LOGMODULE NX_LOGMODULE_CORE
-
 
 static void xm_perl_call(nx_expr_eval_ctx_t *eval_ctx,
 			 nx_module_t *module,
@@ -21,9 +21,13 @@ static void xm_perl_call(nx_expr_eval_ctx_t *eval_ctx,
 {
     nx_expr_list_elem_t *arg;
     nx_value_t value;
-    nx_xm_perl_conf_t *modconf;
-    int cnt;
+    nx_value_t param;
+    nx_perl_config_t *modconf;
+    int argc;
     nx_exception_t e;
+    PerlInterpreter * old_context;
+
+    char * str_val;
 
     if ( eval_ctx->logdata == NULL )
     {
@@ -31,7 +35,7 @@ static void xm_perl_call(nx_expr_eval_ctx_t *eval_ctx,
     }
 
     ASSERT(module != NULL);
-    modconf = (nx_xm_perl_conf_t *) module->config;
+    modconf = (nx_perl_config_t *) module->config;
 
     arg = NX_DLIST_FIRST(args);
     ASSERT(arg != NULL);
@@ -49,7 +53,8 @@ static void xm_perl_call(nx_expr_eval_ctx_t *eval_ctx,
     }
 
     log_debug("calling perl subroutine: %s", value.string->buf);
-
+    nx_perl_ss_begin();
+    old_context = PERL_GET_CONTEXT;
     PERL_SET_CONTEXT(modconf->perl_interpreter);
     dTHXa(modconf->perl_interpreter);
     dSP;
@@ -58,9 +63,40 @@ static void xm_perl_call(nx_expr_eval_ctx_t *eval_ctx,
     PUSHMARK(SP);
 
     XPUSHs(sv_2mortal(newSViv(PTR2IV(eval_ctx->logdata))));
-    PUTBACK;
 
-    cnt = call_pv(value.string->buf, G_EVAL | G_DISCARD);
+// from here we forget Perl's own define which interfere with nxlog's list macros
+#undef link
+
+    for (arg = NX_DLIST_NEXT(arg, link), argc = 1;
+         arg;
+         arg = NX_DLIST_NEXT(arg, link), argc ++)
+    {
+	nx_expr_evaluate(eval_ctx, &param, arg->expr);
+	if ( ! param.defined )
+	{
+	    XPUSHs(&PL_sv_undef);
+	}
+	else
+	{
+	    switch (param.type) {
+	    case NX_VALUE_TYPE_INTEGER:
+		XPUSHs(sv_2mortal(newSViv(param.integer)));
+		break;
+	    case NX_VALUE_TYPE_BOOLEAN:
+		XPUSHs(value.boolean ? &PL_sv_yes : &PL_sv_no);
+		break;
+	    default:
+		str_val = nx_value_to_string(&param);
+		XPUSHs(sv_2mortal(newSVpv(str_val, 0)));
+		free(str_val);
+		break;
+	    }
+	}
+	nx_value_kill(&param);
+    }
+
+    PUTBACK;
+    call_pv(value.string->buf, G_EVAL | G_DISCARD);
 
     SPAGAIN;
 
@@ -89,6 +125,8 @@ static void xm_perl_call(nx_expr_eval_ctx_t *eval_ctx,
 	FREETMPS;
 	LEAVE;
 	nx_value_kill(&value);
+	PERL_SET_CONTEXT(old_context);
+	nx_perl_ss_end();
 	rethrow(e);
     }
     PUTBACK;
@@ -98,6 +136,8 @@ static void xm_perl_call(nx_expr_eval_ctx_t *eval_ctx,
     log_debug("perl subroutine %s finished", value.string->buf);
 
     nx_value_kill(&value);
+    PERL_SET_CONTEXT(old_context);
+    nx_perl_ss_end();
 }
 
 

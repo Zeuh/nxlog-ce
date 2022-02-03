@@ -13,8 +13,8 @@
    height="1052.3622047"
    id="svg3216"
    version="1.1"
-   inkscape:version="0.47 r22583"
-   sodipodi:docname="architecture.svg">
+   inkscape:version="0.92.4 (5da689c313, 2019-01-14)"
+   sodipodi:docname="architecture_new.svg">
   <defs
      id="defs3218">
     <marker
@@ -126,10 +126,10 @@
      inkscape:document-units="px"
      inkscape:current-layer="g14260"
      showgrid="false"
-     inkscape:window-width="1270"
-     inkscape:window-height="953"
+     inkscape:window-width="1920"
+     inkscape:window-height="932"
      inkscape:window-x="0"
-     inkscape:window-y="0"
+     inkscape:window-y="27"
      inkscape:window-maximized="1" />
   <metadata
      id="metadata3221">
@@ -139,7 +139,7 @@
         <dc:format>image/svg+xml</dc:format>
         <dc:type
            rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title />
+        <dc:title></dc:title>
       </cc:Work>
     </rdf:RDF>
   </metadata>
@@ -161,27 +161,27 @@
          id="rect10544"
          style="fill:#c9c9c9;fill-opacity:0.98823529000000021;stroke:#4993ca;stroke-width:2.50000000000000000;stroke-linecap:square;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;opacity:0.8" />
       <text
-         sodipodi:linespacing="125%"
          id="text12000"
          y="372.46622"
          x="244.62923"
-         style="font-size:14px;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;text-align:start;line-height:125%;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;font-family:Trebuchet MS"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;line-height:0%;font-family:'Trebuchet MS';text-align:start;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none"
          xml:space="preserve"><tspan
            y="372.46622"
            x="244.62923"
            id="tspan12002"
-           sodipodi:role="line">Input</tspan></text>
+           sodipodi:role="line"
+           style="font-size:14px;line-height:1.25">Input</tspan></text>
       <text
          id="text12730"
          y="386.11783"
          x="311.35956"
-         style="font-size:11.69373512px;font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;text-align:start;line-height:125%;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;font-family:Trebuchet MS"
-         xml:space="preserve"
-         sodipodi:linespacing="125%"><tspan
+         style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;line-height:0%;font-family:'Trebuchet MS';text-align:start;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none"
+         xml:space="preserve"><tspan
            y="386.11783"
            x="311.35956"
            id="tspan12732"
-           sodipodi:role="line">im_xxx</tspan></text>
+           sodipodi:role="line"
+           style="font-size:11.69373512px;line-height:1.25">im_xxx</tspan></text>
       <g
          id="g6878"
          transform="matrix(0.57724922,0,0,1,159.69567,0)">
@@ -206,27 +206,27 @@
          id="rect10544-9"
          style="opacity:0.8;fill:#c9c9c9;fill-opacity:0.98823529;stroke:#4993ca;stroke-width:2.5;stroke-linecap:square;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0" />
       <text
-         sodipodi:linespacing="125%"
          id="text12000-9"
          y="375.12286"
          x="476.88"
-         style="font-size:14px;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;text-align:start;line-height:125%;writing-mode:lr-tb;text-anchor:start;opacity:1;fill:#000000;fill-opacity:1;stroke:none;font-family:Trebuchet MS"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;line-height:0%;font-family:'Trebuchet MS';text-align:start;writing-mode:lr-tb;text-anchor:start;opacity:1;fill:#000000;fill-opacity:1;stroke:none"
          xml:space="preserve"><tspan
            y="375.12286"
            x="476.88"
            id="tspan12002-1"
-           sodipodi:role="line">Processor</tspan></text>
+           sodipodi:role="line"
+           style="font-size:14px;line-height:1.25">Processor</tspan></text>
       <text
          id="text12730-9"
          y="388.77448"
          x="543.61035"
-         style="font-size:11.69373511999999948px;font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;text-align:start;line-height:125%;writing-mode:lr-tb;text-anchor:start;opacity:1;fill:#000000;fill-opacity:1;stroke:none;font-family:Trebuchet MS"
-         xml:space="preserve"
-         sodipodi:linespacing="125%"><tspan
+         style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;line-height:0%;font-family:'Trebuchet MS';text-align:start;writing-mode:lr-tb;text-anchor:start;opacity:1;fill:#000000;fill-opacity:1;stroke:none"
+         xml:space="preserve"><tspan
            y="388.77448"
            x="543.61035"
            id="tspan12732-4"
-           sodipodi:role="line">pm_xxx</tspan></text>
+           sodipodi:role="line"
+           style="font-size:11.69373512px;line-height:1.25">pm_xxx</tspan></text>
       <g
          style="opacity:0.8"
          id="g6878-2"
@@ -252,27 +252,27 @@
          id="rect10544-9-5"
          style="opacity:0.8;fill:#c9c9c9;fill-opacity:0.98823529000000021;stroke:#4993ca;stroke-width:2.50000000000000000;stroke-linecap:square;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0" />
       <text
-         sodipodi:linespacing="125%"
          id="text12000-9-9"
          y="375.12283"
          x="709.62201"
-         style="font-size:14px;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;text-align:start;line-height:125%;writing-mode:lr-tb;text-anchor:start;opacity:1;fill:#000000;fill-opacity:1;stroke:none;font-family:Trebuchet MS"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;line-height:0%;font-family:'Trebuchet MS';text-align:start;writing-mode:lr-tb;text-anchor:start;opacity:1;fill:#000000;fill-opacity:1;stroke:none"
          xml:space="preserve"><tspan
            y="375.12283"
            x="709.62201"
            id="tspan12002-1-5"
-           sodipodi:role="line">Output</tspan></text>
+           sodipodi:role="line"
+           style="font-size:14px;line-height:1.25">Output</tspan></text>
       <text
          id="text12730-9-6"
          y="388.77444"
          x="776.35236"
-         style="font-size:11.69373511999999948px;font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;text-align:start;line-height:125%;writing-mode:lr-tb;text-anchor:start;opacity:1;fill:#000000;fill-opacity:1;stroke:none;font-family:Trebuchet MS"
-         xml:space="preserve"
-         sodipodi:linespacing="125%"><tspan
+         style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;line-height:0%;font-family:'Trebuchet MS';text-align:start;writing-mode:lr-tb;text-anchor:start;opacity:1;fill:#000000;fill-opacity:1;stroke:none"
+         xml:space="preserve"><tspan
            y="388.77444"
            x="776.35236"
            id="tspan12732-4-1"
-           sodipodi:role="line">om_xxx</tspan></text>
+           sodipodi:role="line"
+           style="font-size:11.69373512px;line-height:1.25">om_xxx</tspan></text>
       <rect
          rx="8"
          ry="8"
@@ -283,27 +283,27 @@
          id="rect10544-1"
          style="opacity:0.8;fill:#c9c9c9;fill-opacity:0.98823529000000021;stroke:#4993ca;stroke-width:2.50000000000000000;stroke-linecap:square;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0" />
       <text
-         sodipodi:linespacing="125%"
          id="text12000-4"
          y="445.3981"
          x="244.72575"
-         style="font-size:14px;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;text-align:start;line-height:125%;writing-mode:lr-tb;text-anchor:start;opacity:1;fill:#000000;fill-opacity:1;stroke:none;font-family:Trebuchet MS"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;line-height:0%;font-family:'Trebuchet MS';text-align:start;writing-mode:lr-tb;text-anchor:start;opacity:1;fill:#000000;fill-opacity:1;stroke:none"
          xml:space="preserve"><tspan
            y="445.3981"
            x="244.72575"
            id="tspan12002-3"
-           sodipodi:role="line">Input</tspan></text>
+           sodipodi:role="line"
+           style="font-size:14px;line-height:1.25">Input</tspan></text>
       <text
          id="text12730-7"
          y="459.04971"
          x="311.45612"
-         style="font-size:11.69373511999999948px;font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;text-align:start;line-height:125%;writing-mode:lr-tb;text-anchor:start;opacity:1;fill:#000000;fill-opacity:1;stroke:none;font-family:Trebuchet MS"
-         xml:space="preserve"
-         sodipodi:linespacing="125%"><tspan
+         style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;line-height:0%;font-family:'Trebuchet MS';text-align:start;writing-mode:lr-tb;text-anchor:start;opacity:1;fill:#000000;fill-opacity:1;stroke:none"
+         xml:space="preserve"><tspan
            y="459.04971"
            x="311.45612"
            id="tspan12732-2"
-           sodipodi:role="line">im_xxx</tspan></text>
+           sodipodi:role="line"
+           style="font-size:11.69373512px;line-height:1.25">im_xxx</tspan></text>
       <g
          style="opacity:0.8"
          id="g6878-7"
@@ -329,27 +329,27 @@
          id="rect10544-9-9"
          style="opacity:0.8;fill:#c9c9c9;fill-opacity:0.98823529000000021;stroke:#4993ca;stroke-width:2.50000000000000000;stroke-linecap:square;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0" />
       <text
-         sodipodi:linespacing="125%"
          id="text12000-9-2"
          y="448.05475"
          x="476.97656"
-         style="font-size:14px;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;text-align:start;line-height:125%;writing-mode:lr-tb;text-anchor:start;opacity:1;fill:#000000;fill-opacity:1;stroke:none;font-family:Trebuchet MS"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;line-height:0%;font-family:'Trebuchet MS';text-align:start;writing-mode:lr-tb;text-anchor:start;opacity:1;fill:#000000;fill-opacity:1;stroke:none"
          xml:space="preserve"><tspan
            y="448.05475"
            x="476.97656"
            id="tspan12002-1-4"
-           sodipodi:role="line">Processor</tspan></text>
+           sodipodi:role="line"
+           style="font-size:14px;line-height:1.25">Processor</tspan></text>
       <text
          id="text12730-9-4"
          y="461.70639"
          x="543.70691"
-         style="font-size:11.69373511999999948px;font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;text-align:start;line-height:125%;writing-mode:lr-tb;text-anchor:start;opacity:1;fill:#000000;fill-opacity:1;stroke:none;font-family:Trebuchet MS"
-         xml:space="preserve"
-         sodipodi:linespacing="125%"><tspan
+         style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;line-height:0%;font-family:'Trebuchet MS';text-align:start;writing-mode:lr-tb;text-anchor:start;opacity:1;fill:#000000;fill-opacity:1;stroke:none"
+         xml:space="preserve"><tspan
            y="461.70639"
            x="543.70691"
            id="tspan12732-4-4"
-           sodipodi:role="line">pm_xxx</tspan></text>
+           sodipodi:role="line"
+           style="font-size:11.69373512px;line-height:1.25">pm_xxx</tspan></text>
       <g
          style="opacity:0.8"
          id="g6878-2-9"
@@ -375,27 +375,27 @@
          id="rect10544-9-5-8"
          style="opacity:0.8;fill:#c9c9c9;fill-opacity:0.98823529;stroke:#4993ca;stroke-width:2.5;stroke-linecap:square;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0" />
       <text
-         sodipodi:linespacing="125%"
          id="text12000-9-9-3"
          y="448.05472"
          x="709.71857"
-         style="font-size:14px;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;text-align:start;line-height:125%;writing-mode:lr-tb;text-anchor:start;opacity:1;fill:#000000;fill-opacity:1;stroke:none;font-family:Trebuchet MS"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;line-height:0%;font-family:'Trebuchet MS';text-align:start;writing-mode:lr-tb;text-anchor:start;opacity:1;fill:#000000;fill-opacity:1;stroke:none"
          xml:space="preserve"><tspan
            y="448.05472"
            x="709.71857"
            id="tspan12002-1-5-2"
-           sodipodi:role="line">Output</tspan></text>
+           sodipodi:role="line"
+           style="font-size:14px;line-height:1.25">Output</tspan></text>
       <text
          id="text12730-9-6-9"
          y="461.70633"
          x="776.44885"
-         style="font-size:11.69373511999999948px;font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;text-align:start;line-height:125%;writing-mode:lr-tb;text-anchor:start;opacity:1;fill:#000000;fill-opacity:1;stroke:none;font-family:Trebuchet MS"
-         xml:space="preserve"
-         sodipodi:linespacing="125%"><tspan
+         style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;line-height:0%;font-family:'Trebuchet MS';text-align:start;writing-mode:lr-tb;text-anchor:start;opacity:1;fill:#000000;fill-opacity:1;stroke:none"
+         xml:space="preserve"><tspan
            y="461.70633"
            x="776.44885"
            id="tspan12732-4-1-5"
-           sodipodi:role="line">om_xxx</tspan></text>
+           sodipodi:role="line"
+           style="font-size:11.69373512px;line-height:1.25">om_xxx</tspan></text>
     </g>
   </g>
 </svg>

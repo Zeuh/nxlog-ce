@@ -17,6 +17,7 @@
 #define OM_UDP_DEFAULT_PORT 514
 #define OM_UDP_DEFAULT_CONNECT_TIMEOUT (APR_USEC_PER_SEC * 30)
 #define OM_UDP_MAX_RECONNECT_INTERVAL 200
+#define OM_UDP_DATA_LIMIT 100
 
 
 static void om_udp_add_reconnect_event(nx_module_t *module)
@@ -59,6 +60,7 @@ static void om_udp_write(nx_module_t *module)
     apr_size_t nbytes;
     boolean done = FALSE;
     apr_status_t rv;
+    int datacnt = 0;
 
     ASSERT(module != NULL);
 
@@ -66,7 +68,7 @@ static void om_udp_write(nx_module_t *module)
 
     if ( nx_module_get_status(module) != NX_MODULE_STATUS_RUNNING )
     {
-	log_debug("module %s is not running, not reading any more data", module->name);
+	log_debug("module %s is not running, not sending any more data", module->name);
 	return;
     }
 
@@ -120,6 +122,11 @@ static void om_udp_write(nx_module_t *module)
 		    nx_module_logqueue_pop(module, module->output.logdata);
 		    nx_logdata_free(module->output.logdata);
 		    module->output.logdata = NULL;
+
+		    if ( ++datacnt >= OM_UDP_DATA_LIMIT )
+		    {
+			done = TRUE;
+		    }
 		}
 	    }
 	}
@@ -139,6 +146,11 @@ static void om_udp_write(nx_module_t *module)
 			nx_module_logqueue_pop(module, module->output.logdata);
 			nx_logdata_free(module->output.logdata);
 			module->output.logdata = NULL;
+
+			if ( ++datacnt >= OM_UDP_DATA_LIMIT )
+			{
+			    done = TRUE;
+			}
 		    }
 		}
 	    }
@@ -188,6 +200,18 @@ static void om_udp_config(nx_module_t *module)
 		nx_conf_error(curr, "invalid port: %s", curr->args);
 	    }
 	    omconf->port = (apr_port_t) port;
+	}
+	else if ( strcasecmp(curr->directive, "localport") == 0 )
+	{
+	    if ( omconf->localport != 0 )
+	    {
+		nx_conf_error(curr, "LocalPort is already defined");
+	    }
+	    if ( sscanf(curr->args, "%u", &port) != 1 )
+	    {
+		nx_conf_error(curr, "invalid port: %s", curr->args);
+	    }
+	    omconf->localport = (apr_port_t) port;
 	}
 	else if ( strcasecmp(curr->directive, "sockbufsize") == 0 )
 	{
@@ -271,6 +295,7 @@ static void om_udp_connect(nx_module_t *module)
     ASSERT(module->config != NULL);
     omconf = (nx_om_udp_conf_t *) module->config;
 
+    log_debug("om_udp_connect");
     if ( omconf->sock == NULL )
     {
 	pool = nx_pool_create_child(module->pool);
@@ -284,6 +309,16 @@ static void om_udp_connect(nx_module_t *module)
 		     "couldn't set SO_NONBLOCK on connecting socket");
 	CHECKERR_MSG(apr_socket_timeout_set(omconf->sock, OM_UDP_DEFAULT_CONNECT_TIMEOUT),
 		     "couldn't set socket timeout on connecting socket");
+
+	if ( omconf->localport != 0 )
+	{
+	    apr_sockaddr_t *sa_local;
+
+	    CHECKERR_MSG(apr_sockaddr_info_get(&sa_local, "0.0.0.0", APR_INET, omconf->localport, 0, pool),
+			 "apr_sockaddr_info failed for %s:%d", "0.0.0.0", omconf->port);
+	    CHECKERR_MSG(apr_socket_bind(omconf->sock, sa_local),
+			 "couldn't bind udp socket to %s:%d", "0.0.0.0", omconf->localport);
+	}
 
 	for ( i = 0; i < 100; i++ )
 	{
@@ -310,27 +345,13 @@ static void om_udp_connect(nx_module_t *module)
 			 "couldn't set SO_SNDBUF on udp socket");
 	}
 	omconf->reconnect = 0;
+	//log_info("connect ok");
     }
     else
     {
 	log_debug("udp socket already initialized");
     }
 
-}
-
-
-
-static void om_udp_start(nx_module_t *module)
-{
-    om_udp_connect(module);
-    log_debug("om_udp started");
-}
-
-
-
-static void om_udp_init(nx_module_t *module)
-{
-    nx_module_pollset_init(module);
 }
 
 
@@ -349,6 +370,31 @@ static void io_err_handler(nx_module_t *module, nx_exception_t *e)
 
 
 
+static void om_udp_start(nx_module_t *module)
+{
+    nx_exception_t e;
+
+    try
+    {
+	om_udp_connect(module);
+	nx_module_data_available(module);
+	log_debug("om_udp started");
+    }
+    catch(e)
+    {
+	io_err_handler(module, &e);
+    }
+}
+
+
+
+static void om_udp_init(nx_module_t *module)
+{
+    nx_module_pollset_init(module);
+}
+
+
+
 static void om_udp_event(nx_module_t *module, nx_event_t *event)
 {
     nx_exception_t e;
@@ -358,6 +404,7 @@ static void om_udp_event(nx_module_t *module, nx_event_t *event)
     switch ( event->type )
     {
         case NX_EVENT_RECONNECT:
+	    log_debug("om_udp reconnect");
 	    nx_module_start_self(module);
 	    break;
         case NX_EVENT_WRITE:

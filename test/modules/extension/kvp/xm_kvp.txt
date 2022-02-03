@@ -23,8 +23,16 @@ RUNPROCESSOR: modules/extension/kvp/xm_kvp5.conf
 COMPAREFILE: tmp/output modules/extension/kvp/xm_kvp5.out
 REMOVE: tmp/output
 
+RUNPROCESSOR: modules/extension/kvp/xm_kvp6.conf
+COMPAREFILE: tmp/output modules/extension/kvp/xm_kvp6.out
+REMOVE: tmp/output
+
 RUNPROCESSOR: modules/extension/kvp/sidewinder.conf
 COMPAREFILE: tmp/output modules/extension/kvp/sidewinder.out
+REMOVE: tmp/output
+
+RUNPROCESSOR: modules/extension/kvp/xm_kvp_nested_quotes.conf
+COMPAREFILE: tmp/output modules/extension/kvp/xm_kvp_nested_quotes.out
 REMOVE: tmp/output
 
 RUNPROCESSOR: modules/extension/kvp/apache_url.conf

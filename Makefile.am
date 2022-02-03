@@ -12,7 +12,7 @@ EXTRA_DIST = autogen.sh libtool svn_version.txt version.sh VERSION $(changelog_D
 	     packaging/debian/compat \
 	     $(wildcard packaging/debian/control.*) \
 	     packaging/debian/copyright \
-	     packaging/debian/nxlog.init \
+	     packaging/debian/nxlog.service \
 	     packaging/debian/make_debs.sh \
 	     packaging/debian/nxlog.conf \
 	     packaging/debian/nxlog-ce.install \
@@ -25,5 +25,5 @@ EXTRA_DIST = autogen.sh libtool svn_version.txt version.sh VERSION $(changelog_D
 	     packaging/debian/source/format \
 	     $(wildcard packaging/redhat/nxlog.spec.*) \
 	     packaging/redhat/nxlog.conf \
-	     packaging/redhat/init \
+	     packaging/redhat/nxlog.service \
 	     packaging/redhat/make_rpm.sh

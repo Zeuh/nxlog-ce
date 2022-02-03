@@ -356,7 +356,7 @@ static void om_ssl_config(nx_module_t *module)
 	    {
 		nx_conf_error(curr, "CertFile is already defined");
 	    }
-	    omconf->ssl_ctx.certfile = apr_pstrdup(module->pool, curr->args);
+	    omconf->ssl_ctx.certfile = nx_cfg_unquote_string(curr, module->pool);
 	}
 	else if ( strcasecmp(curr->directive, "certkeyfile") == 0 )
 	{
@@ -364,7 +364,7 @@ static void om_ssl_config(nx_module_t *module)
 	    {
 		nx_conf_error(curr, "CertKeyFile is already defined");
 	    }
-	    omconf->ssl_ctx.certkeyfile = apr_pstrdup(module->pool, curr->args);
+	    omconf->ssl_ctx.certkeyfile = nx_cfg_unquote_string(curr, module->pool);
 	}
 	else if ( strcasecmp(curr->directive, "keypass") == 0 )
 	{
@@ -380,7 +380,7 @@ static void om_ssl_config(nx_module_t *module)
 	    {
 		nx_conf_error(curr, "CAFile is already defined");
 	    }
-	    omconf->ssl_ctx.cafile = apr_pstrdup(module->pool, curr->args);
+	    omconf->ssl_ctx.cafile = nx_cfg_unquote_string(curr, module->pool);
 	}
 	else if ( strcasecmp(curr->directive, "cadir") == 0 )
 	{
@@ -388,7 +388,7 @@ static void om_ssl_config(nx_module_t *module)
 	    {
 		nx_conf_error(curr, "CADir is already defined");
 	    }
-	    omconf->ssl_ctx.cadir = apr_pstrdup(module->pool, curr->args);
+	    omconf->ssl_ctx.cadir = nx_cfg_unquote_string(curr, module->pool);
 	}
 	else if ( strcasecmp(curr->directive, "crlfile") == 0 )
 	{
@@ -396,7 +396,7 @@ static void om_ssl_config(nx_module_t *module)
 	    {
 		nx_conf_error(curr, "CRLFile is already defined");
 	    }
-	    omconf->ssl_ctx.crlfile = apr_pstrdup(module->pool, curr->args);
+	    omconf->ssl_ctx.crlfile = nx_cfg_unquote_string(curr, module->pool);
 	}
 	else if ( strcasecmp(curr->directive, "crldir") == 0 )
 	{
@@ -404,7 +404,7 @@ static void om_ssl_config(nx_module_t *module)
 	    {
 		nx_conf_error(curr, "CRLDir is already defined");
 	    }
-	    omconf->ssl_ctx.crldir = apr_pstrdup(module->pool, curr->args);
+	    omconf->ssl_ctx.crldir = nx_cfg_unquote_string(curr, module->pool);
 	}
 	else if ( strcasecmp(curr->directive, "RequireCert") == 0 )
 	{
@@ -516,7 +516,7 @@ static void om_ssl_connect(nx_module_t *module)
     log_debug("apr_socket_connect() succeeded");
 
     nx_module_pollset_add_socket(module, omconf->sock, APR_POLLIN | APR_POLLOUT | APR_POLLHUP);
-    omconf->ssl = nx_ssl_from_socket(&(omconf->ssl_ctx), omconf->sock);
+    omconf->ssl = nx_ssl_from_socket(&(omconf->ssl_ctx), omconf->sock, 0 , NULL);
     
     CHECKERR_MSG(apr_socket_opt_set(omconf->sock, APR_SO_NONBLOCK, 1),
 		 "couldn't set SO_NONBLOCK on connecting socket");

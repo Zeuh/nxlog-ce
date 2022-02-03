@@ -446,6 +446,43 @@ static yajl_callbacks callbacks = {
 };  
 
 
+
+boolean nx_json_is_valid(const char *json_text, apr_int64_t json_length)
+{
+    boolean retval;
+    yajl_handle hand;
+    yajl_gen g;
+    apr_size_t json_len;
+
+    json_len = (json_length < 0) ? strlen(json_text) : (apr_size_t) json_length;
+
+    if ( (json_len < 2) || (json_text[0] != '{') || (json_text[json_len - 1] != '}') )
+    {
+        return FALSE;
+    }
+
+    g = yajl_gen_alloc(NULL);
+
+    hand = yajl_alloc(NULL, NULL, NULL);
+    yajl_config(hand, yajl_allow_comments, 1);
+
+    if ( (yajl_parse(hand, (const unsigned char *) json_text, json_len) != yajl_status_ok) ||
+         (yajl_complete_parse(hand) != yajl_status_ok) )
+    {
+        retval = FALSE;
+    }
+    else
+    {
+        retval = TRUE;
+    }
+
+    yajl_gen_free(g);
+    yajl_free(hand);
+
+    return retval;
+}
+
+
   
 void nx_json_parse(nx_json_parser_ctx_t *ctx,
 		   const char *json, size_t len)
@@ -536,4 +573,18 @@ nx_string_t *nx_logdata_to_json(nx_json_parser_ctx_t *ctx)
     yajl_gen_free(gen);
 
     return ( retval );
+}
+
+
+
+nx_string_t *nx_logdata_to_json_string_ex(nx_logdata_t *logdata)
+{
+    nx_json_parser_ctx_t json_parser_ctx;
+
+    ASSERT(logdata != NULL);
+
+    memset(&json_parser_ctx, 0, sizeof(nx_json_parser_ctx_t));
+    json_parser_ctx.logdata = logdata;
+
+    return nx_logdata_to_json(&json_parser_ctx);
 }

@@ -6,6 +6,7 @@
  * License: Apache License, Version 2.0
  */
 
+#include <apr_network_io.h>
 
 #define NX_CFG_PARSER_MAX_DEPTH 10
 
@@ -78,11 +79,18 @@ typedef struct nx_cfg_parser_ctx_t
 nx_directive_t *nx_cfg_parse(nx_cfg_parser_ctx_t *ctx);
 void nx_cfg_open_file(nx_cfgfile_t *cfg, apr_pool_t *p);
 void nx_cfg_dump(const nx_directive_t *conftree, int level);
+const nx_directive_t *nx_cfg_lookup(const nx_directive_t *conf, const char *key);
 const char *nx_cfg_get_value(const nx_directive_t *conf, const char *key);
+void nx_cfg_boolean(const nx_directive_t* conf, boolean* value);
 void nx_cfg_get_boolean(const nx_directive_t *conf,
 			const char *key,
 			boolean *value);
+char *nx_cfg_unquote_string(const nx_directive_t *conf, apr_pool_t *pool);
+const char *nx_cfg_get_string_unquoted(const nx_directive_t *conf,
+				       const char *key,
+				       apr_pool_t *pool);
 const nx_directive_t *nx_cfg_get_root(const nx_directive_t *curr);
+char nx_cfg_get_char(const nx_directive_t *conf, boolean hex_allowed);
 
 #define nx_conf_error(conf, fmt, args...) _nx_conf_error(conf, __FILE__, __LINE__, __FUNCTION__, fmt , ## args )
 

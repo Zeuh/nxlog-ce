@@ -1,6 +1,10 @@
 all-local: stamp-examples
 
 stamp-examples: $(wildcard *.conf) $(wildcard *.stmnt)                        \
+                ../../../test/modules/input/perl/im_perl.conf                 \
+                ../../../test/modules/input/perl/perl-input.pl                \
+                ../../../test/modules/output/perl/om_perl.conf                \
+                ../../../test/modules/output/perl/perl-output.pl              \
                 ../../../test/modules/processor/pattern/patterndb.xml         \
                 ../../../test/modules/processor/evcorr/evcorr2.conf           \
                 ../../../test/modules/processor/evcorr/testinput_evcorr2.txt  \

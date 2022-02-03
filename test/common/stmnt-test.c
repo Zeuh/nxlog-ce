@@ -28,6 +28,8 @@ static nx_module_t *loadmodule(const char *modulename,
     module->name = modulename;
     module->pool = ctx->pool;
     CHECKERR(apr_thread_mutex_create(&(module->mutex), APR_THREAD_MUTEX_UNNESTED, module->pool));
+    CHECKERR(apr_thread_mutex_create(&(module->data_mutex), APR_THREAD_MUTEX_UNNESTED,
+				     module->pool));
 
     apr_snprintf(dsoname, sizeof(dsoname),
 		 "%s"NX_DIR_SEPARATOR"%s"NX_DIR_SEPARATOR"%s"NX_MODULE_DSO_EXTENSION,

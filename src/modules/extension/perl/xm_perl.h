@@ -14,14 +14,21 @@
 
 #define USE_ITHREADS
 
+#include "libnxperl.h"
+
 #include "../../../common/types.h"
 #include <EXTERN.h>
 #include <perl.h>
 
-typedef struct nx_xm_perl_conf_t
-{
-    const char * perlcode;
-    PerlInterpreter *perl_interpreter;
-} nx_xm_perl_conf_t;
+// mingw hack (experimental)
+#if defined(PERL_IMPLICIT_SYS) && defined(__MINGW32__)
+# undef longjmp
+# undef setjmp
+#  ifdef _WIN64
+#   define setjmp(BUF) _setjmp((BUF), __builtin_frame_address (0))
+#  else
+#   define setjmp(BUF) _setjmp3((BUF), NULL)
+#  endif
+#endif
 
 #endif	/* __NX_XM_PERL_H */

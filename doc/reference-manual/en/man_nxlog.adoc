@@ -80,7 +80,7 @@ SIGINT/SIGQUIT/SIGTERM:: {productName} will exit if it receives one of these
 On Linux/UNIX, a signal can be sent with the `kill` command. The following,
 for example, sends the SIGUSR1 signal:
 
-`kill -SIGUSR1 $(cat /var/run/nxlog/nxlog.pid)`
+`kill -SIGUSR1 $(cat /run/nxlog/nxlog.pid)`
 
 On Windows, a signal can be sent with the `sc` command. The following, for
 example, sends the 200 signal:
@@ -110,7 +110,7 @@ example, sends the 200 signal:
   where positions are saved. See the <<config_global_nocache,NoCache>>
   directive, in addition to <<config_global_cachedir,CacheDir>>.
 
-*/var/run/nxlog/nxlog.pid*:: The process ID (PID) of the currently
+*/run/nxlog/nxlog.pid*:: The process ID (PID) of the currently
   running {productName} process is written to this file. See the
   <<config_global_pidfile,PidFile>> directive.
 

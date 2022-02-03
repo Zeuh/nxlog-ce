@@ -124,7 +124,7 @@ static void nxlog_send_sighup(nxlog_t *nxlog)
     char buf[20];
     apr_size_t nbytes;
 
-    nxlog->pidfile = nx_cfg_get_value(nxlog->ctx->cfgtree, "pidfile");
+    nxlog->pidfile = nx_cfg_get_string_unquoted(nxlog->ctx->cfgtree, "pidfile", nxlog->ctx->pool);
     if ( nxlog->pidfile == NULL )
     {
 	nxlog->pidfile = NX_PIDFILE;
@@ -184,7 +184,7 @@ static void nxlog_stop(nxlog_t *nxlog)
     apr_size_t nbytes;
     int tries;
 
-    nxlog->pidfile = nx_cfg_get_value(nxlog->ctx->cfgtree, "pidfile");
+    nxlog->pidfile = nx_cfg_get_string_unquoted(nxlog->ctx->cfgtree, "pidfile", nxlog->ctx->pool);
     if ( nxlog->pidfile == NULL )
     {
 	nxlog->pidfile = NX_PIDFILE;
@@ -291,7 +291,7 @@ static void nxlog_check_pidfile(nxlog_t *nxlog)
 	return;
     }
 
-    nxlog->pidfile = nx_cfg_get_value(nxlog->ctx->cfgtree, "pidfile");
+    nxlog->pidfile = nx_cfg_get_string_unquoted(nxlog->ctx->cfgtree, "pidfile", nxlog->ctx->pool);
     if ( nxlog->pidfile == NULL )
     {
 	nxlog->pidfile = NX_PIDFILE;

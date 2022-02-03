@@ -24,6 +24,11 @@
     <name>subroutine</name>
     <type>string</type>
    </arg>
+   <arg>
+     <name>args</name>
+     <type>varargs</type>
+     <access>r</access>
+   </arg>
    <description>
      <en>Call the given Perl _subroutine_.</en>
    </description>

@@ -9,6 +9,7 @@
 #include "exception.h"
 #include "logdata.h"
 #include "date.h"
+#include "module.h"
 
 #define NX_LOGMODULE NX_LOGMODULE_CORE
 
@@ -508,4 +509,144 @@ void nx_logdata_dump_fields(nx_logdata_t *logdata)
 	log_info("%s = [%s]", field->key, value);
 	free(value);
     }
+}
+
+
+void nx_logdata_set_raw_event(nx_logdata_t *logdata)
+{
+    nx_logdata_set_raw_event_advanced(logdata, -1, NULL);
+}
+
+
+void nx_logdata_set_raw_event_advanced(nx_logdata_t *logdata, int field_size_limit, const char *field_null_value)
+{
+    nx_logdata_field_t *field = NULL;
+    char tmpstr[64];
+    apr_size_t retsize;
+    apr_time_t eventtime = 0;
+    char *value = NULL;
+    nx_string_t *nx_value_escaped = NULL;
+    int skip_raw_event = 0, skip_evtime = 0, skip_hostname = 0, skip_severity = 0;
+    nx_string_t *body = NULL;
+    nx_logdata_field_t *evtime = NULL, *hostname = NULL, *severity = NULL;
+
+    ASSERT(logdata != NULL);
+    ASSERT(logdata->raw_event != NULL);
+
+    body = nx_string_new();
+
+    ASSERT(body != NULL);
+
+    nx_string_set(logdata->raw_event, "", -1);
+
+    for ( field = NX_DLIST_FIRST(&(logdata->fields));
+          field != NULL;
+          field = NX_DLIST_NEXT(field, link) )
+    {
+        ASSERT(field->value != NULL);
+
+        if ( (skip_raw_event == 0) && (strcasecmp(field->key, "raw_event") == 0) )
+	{
+            // prevent slow strcasecmp
+            skip_raw_event = 1;
+            continue;
+	}
+        else if ( (skip_evtime == 0) && (strcasecmp(field->key, "eventtime") == 0) )
+        {
+            skip_evtime = 1;
+            evtime = field;
+            continue;
+        }
+        else if ( (skip_hostname == 0) && (strcasecmp(field->key, "hostname") == 0) )
+        {
+            skip_hostname = 1;
+            hostname = field;
+            continue;
+        }
+        else if ( (skip_severity == 0) && (strcasecmp(field->key, "severity") == 0) )
+        {
+            skip_severity = 1;
+            severity = field;
+            continue;
+        }
+
+        if ( field->value->defined == FALSE )
+        {
+            if ( field_null_value != NULL )
+            {
+                nx_string_sprintf_append(body, " %s=\"%s\"", field->key, field_null_value);
+            }
+            continue;
+        }
+        {
+            value = nx_value_to_string(field->value);
+            nx_value_escaped = nx_string_create_owned_throw(value, -1);
+
+            ASSERT(nx_value_escaped != NULL);
+
+            nx_string_escape(nx_value_escaped);
+
+            if ( (field_size_limit > 0) && (nx_value_escaped->len > (uint32_t) field_size_limit) )
+            {
+                nx_value_escaped->buf[field_size_limit] = '\0';
+                nx_value_escaped->len = (uint32_t) field_size_limit;
+            }
+
+            nx_string_sprintf_append(body, " %s=\"%s\"", field->key, nx_value_escaped->buf);
+
+            nx_string_free(nx_value_escaped);
+            value = NULL;
+        }
+    }
+
+    if ( (evtime != NULL) &&
+         (evtime->value->type == NX_VALUE_TYPE_DATETIME) )
+    {
+	eventtime = evtime->value->datetime;
+        nx_date_to_string(tmpstr, sizeof (tmpstr), NULL, &retsize, eventtime);
+        nx_string_append(logdata->raw_event, tmpstr, (int) retsize);
+    }
+    else if ( (evtime != NULL) &&
+              (evtime->value->type == NX_VALUE_TYPE_STRING) )
+    {
+        nx_string_append(logdata->raw_event, evtime->value->string->buf, (int) evtime->value->string->len);
+    }
+    else
+    {
+	eventtime = apr_time_now();
+        nx_date_to_string(tmpstr, sizeof (tmpstr), NULL, &retsize, eventtime);
+        nx_string_append(logdata->raw_event, tmpstr, (int) retsize);
+    }
+
+    // create header for raw_event
+    nx_string_append(logdata->raw_event, " ", 1);
+
+    // hostname
+    if ( (hostname != NULL) &&
+         (hostname->value->type == NX_VALUE_TYPE_STRING) )
+    {
+	nx_string_append(logdata->raw_event, hostname->value->string->buf, (int) hostname->value->string->len);
+    }
+    else
+    {
+	const nx_string_t *hoststr = nx_get_hostname();
+	nx_string_append(logdata->raw_event, hoststr->buf, (int) hoststr->len);
+    }
+    nx_string_append(logdata->raw_event, " ", 1);
+
+    // severity
+    if ( (severity != NULL) &&
+         (severity->value->type == NX_VALUE_TYPE_STRING) )
+    {
+	nx_string_append(logdata->raw_event, severity->value->string->buf, (int) severity->value->string->len);
+    }
+    else
+    {
+	nx_string_append(logdata->raw_event, "INFO", 4);
+    }
+
+    // append parsed body
+    nx_string_append(logdata->raw_event, body->buf, (int) (body->len));
+    
+    nx_string_free(body);
 }

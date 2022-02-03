@@ -12,6 +12,13 @@
 #include "../../../common/module.h"
 #include "../../../common/error_debug.h"
 #include "xm_perl.h"
+#include "nx_perl_ss.h"
+
+// mingw hack (experimental)
+#if defined(PERL_IMPLICIT_SYS) && defined(__MINGW32__)
+# undef setjmp
+# undef longjmp
+#endif
 
 #define NX_LOGMODULE NX_LOGMODULE_MODULE
 
@@ -19,100 +26,23 @@ EXTERN_C void xs_init(pTHX);
 
 static void xm_perl_config(nx_module_t *module)
 {
-    nx_xm_perl_conf_t *modconf;
-    const nx_directive_t *curr;
-
-    modconf = apr_pcalloc(module->pool, sizeof(nx_xm_perl_conf_t));
-    module->config = modconf;
-
-    curr = module->directives;
-
-    while ( curr != NULL )
-    {
-	if ( nx_module_common_keyword(curr->directive) == TRUE )
-	{
-	}
-	else if ( strcasecmp(curr->directive, "perlcode") == 0 )
-	{
-	    if ( modconf->perlcode != NULL )
-	    {
-		nx_conf_error(curr, "PerlCode is already defined");
-	    }
-	    modconf->perlcode = apr_pstrdup(module->pool, curr->args);
-	}
-	else
-	{
-	    nx_conf_error(curr, "invalid keyword: %s", curr->directive);
-	}
-	curr = curr->next;
-    }
-
-    if ( modconf->perlcode == NULL )
-    {
-	nx_conf_error(module->directives, "'PerlCode' is required");
-    }
+    nx_perl_config(module, NULL);
 }
 
 
 
 static void xm_perl_init(nx_module_t *module)
 {
-    nx_xm_perl_conf_t *modconf;
-    char *args[3];
-
-    ASSERT(module != NULL);
-
-    modconf = (nx_xm_perl_conf_t *) module->config;
-    ASSERT(modconf != NULL);
-    args[0] = "nxlog";
-    args[1] = modconf->perlcode;
-    args[2] = NULL;
-
-    if ( modconf->perl_interpreter == NULL )
-    {
-	dTHX;
-	modconf->perl_interpreter = perl_alloc();
-	PL_perl_destruct_level = 1;
-	perl_construct(modconf->perl_interpreter);
-	PERL_SET_CONTEXT(modconf->perl_interpreter);
-	PL_exit_flags |= PERL_EXIT_DESTRUCT_END;
-    }
-
-    if ( perl_parse(modconf->perl_interpreter, xs_init, 2, args, NULL) )
-    {
-	if ( modconf->perl_interpreter != NULL )
-	{
-	    dTHX;
-	    PERL_SET_CONTEXT(modconf->perl_interpreter);
-	    perl_destruct(modconf->perl_interpreter);
-	    perl_free(modconf->perl_interpreter);
-	    modconf->perl_interpreter = NULL;
-	}
-
-	throw_msg("the perl interpreter failed to parse %s", modconf->perlcode);
-    }
+    nx_perl_global_init();
+    nx_perl_module_init(module);
 }
 
 
 
 static void xm_perl_shutdown(nx_module_t *module)
 {
-    nx_xm_perl_conf_t *modconf;
-
-    ASSERT(module != NULL);
-
-    modconf = (nx_xm_perl_conf_t *) module->config;
-    ASSERT(modconf != NULL);
-
-    if ( modconf->perl_interpreter != NULL )
-    {
-	dTHX;
-	PERL_SET_CONTEXT(modconf->perl_interpreter);
-	PL_perl_destruct_level = 1;
-	perl_destruct(modconf->perl_interpreter);
-	perl_free(modconf->perl_interpreter);
-	modconf->perl_interpreter = NULL;
-    }
+    nx_perl_module_shutdown(module);
+    nx_perl_global_shutdown();
 }
 
 

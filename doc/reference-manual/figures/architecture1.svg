@@ -13,8 +13,8 @@
    height="1052.3622047"
    id="svg3216"
    version="1.1"
-   inkscape:version="0.47 r22583"
-   sodipodi:docname="architecture2.svg">
+   inkscape:version="0.92.4 (5da689c313, 2019-01-14)"
+   sodipodi:docname="architecture1_new.svg">
   <defs
      id="defs3218">
     <marker
@@ -162,16 +162,16 @@
      borderopacity="1.0"
      inkscape:pageopacity="0.0"
      inkscape:pageshadow="2"
-     inkscape:zoom="1"
-     inkscape:cx="343.81766"
-     inkscape:cy="550.60915"
+     inkscape:zoom="1.4142136"
+     inkscape:cx="333.20877"
+     inkscape:cy="519.3516"
      inkscape:document-units="px"
      inkscape:current-layer="g14260"
      showgrid="false"
-     inkscape:window-width="1270"
-     inkscape:window-height="953"
+     inkscape:window-width="1920"
+     inkscape:window-height="932"
      inkscape:window-x="0"
-     inkscape:window-y="0"
+     inkscape:window-y="27"
      inkscape:window-maximized="1" />
   <metadata
      id="metadata3221">
@@ -197,236 +197,150 @@
          rx="8"
          ry="8"
          y="402.48065"
-         x="229.05766"
+         x="339.05768"
          height="45.898663"
          width="164.03519"
          id="rect10544-7"
-         style="opacity:0.8;fill:#c9c9c9;fill-opacity:0.98823529;stroke:#4993ca;stroke-width:2.5;stroke-linecap:square;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0" />
+         style="opacity:0.8;fill:#c9c9c9;fill-opacity:0.98823529;stroke:#4993ca;stroke-width:2.5;stroke-linecap:square;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
       <text
-         sodipodi:linespacing="125%"
          id="text12000-7"
          y="423.08603"
-         x="241.84157"
-         style="font-size:14px;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;text-align:start;line-height:125%;writing-mode:lr-tb;text-anchor:start;opacity:0.8;fill:#000000;fill-opacity:1;stroke:none;font-family:Trebuchet MS"
+         x="351.84155"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;line-height:0%;font-family:'Trebuchet MS';text-align:start;writing-mode:lr-tb;text-anchor:start;opacity:0.8;fill:#000000;fill-opacity:1;stroke:none"
          xml:space="preserve"><tspan
            y="423.08603"
-           x="241.84157"
+           x="351.84155"
            id="tspan12002-2"
-           sodipodi:role="line">System log /dev/log</tspan></text>
+           sodipodi:role="line"
+           style="font-size:14px;line-height:1.25">System log /dev/log</tspan></text>
       <text
          id="text12730-3"
          y="439.59479"
-         x="325.71475"
-         style="font-size:11.69373512px;font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;text-align:start;line-height:125%;writing-mode:lr-tb;text-anchor:start;opacity:0.8;fill:#000000;fill-opacity:1;stroke:none;font-family:Trebuchet MS"
-         xml:space="preserve"
-         sodipodi:linespacing="125%"><tspan
+         x="435.71475"
+         style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;line-height:0%;font-family:'Trebuchet MS';text-align:start;writing-mode:lr-tb;text-anchor:start;opacity:0.8;fill:#000000;fill-opacity:1;stroke:none"
+         xml:space="preserve"><tspan
            y="439.59479"
-           x="325.71475"
+           x="435.71475"
            id="tspan12732-7"
-           sodipodi:role="line">im_uds</tspan></text>
+           sodipodi:role="line"
+           style="font-size:11.69373512px;line-height:1.25">im_uds</tspan></text>
       <g
-         transform="matrix(0.72331444,0.33728706,-0.42261826,0.90630779,277.69984,-32.242904)"
+         transform="matrix(0.72331444,0.33728706,-0.42261826,0.90630779,387.69984,-32.242904)"
          style="opacity:0.8"
          id="g6878-2">
         <path
            sodipodi:nodetypes="cc"
            id="path10399-5"
            d="m 379.0037,375.25995 c 57.33614,-0.0482 57.61795,-0.10399 108.09772,-0.3665"
-           style="fill:#4993ca;fill-opacity:0.98739492;fill-rule:evenodd;stroke:#4993ca;stroke-width:2.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:0.98739492;stroke-dasharray:none;stroke-dashoffset:0;marker-end:none" />
+           style="fill:#4993ca;fill-opacity:0.98739492;fill-rule:evenodd;stroke:#4993ca;stroke-width:2.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:0.98739492;marker-end:none"
+           inkscape:connector-curvature="0" />
         <path
            sodipodi:nodetypes="ccc"
            id="path6876-3"
            d="m 478.59617,370.53101 11.11168,4.54569 -11.61675,4.0406"
-           style="fill:none;stroke:#4993ca;stroke-width:2.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:0.98823529;stroke-dasharray:none" />
+           style="fill:none;stroke:#4993ca;stroke-width:2.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:0.98823529"
+           inkscape:connector-curvature="0" />
       </g>
-      <rect
-         rx="8"
-         ry="8"
-         y="452.15924"
-         x="477.37912"
-         height="45.898663"
-         width="164.03519"
-         id="rect10544-7-6"
-         style="opacity:0.8;fill:#c9c9c9;fill-opacity:0.98823529;stroke:#4993ca;stroke-width:2.5;stroke-linecap:square;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0" />
-      <text
-         sodipodi:linespacing="125%"
-         id="text12000-7-8"
-         y="472.76462"
-         x="490.16302"
-         style="font-size:14px;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;text-align:start;line-height:125%;writing-mode:lr-tb;text-anchor:start;opacity:0.8;fill:#000000;fill-opacity:1;stroke:none;font-family:Trebuchet MS"
-         xml:space="preserve"><tspan
-           y="472.76462"
-           x="490.16302"
-           id="tspan12002-2-1"
-           sodipodi:role="line">Message filter</tspan></text>
-      <text
-         id="text12730-3-3"
-         y="489.27338"
-         x="574.03613"
-         style="font-size:11.69373512px;font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;text-align:start;line-height:125%;writing-mode:lr-tb;text-anchor:start;opacity:0.8;fill:#000000;fill-opacity:1;stroke:none;font-family:Trebuchet MS"
-         xml:space="preserve"
-         sodipodi:linespacing="125%"><tspan
-           y="489.27338"
-           x="574.03613"
-           id="tspan12732-7-6"
-           sodipodi:role="line">pm_filter</tspan></text>
       <rect
          rx="8"
          ry="8"
          y="451.44495"
-         x="734.52191"
+         x="586.52191"
          height="45.898663"
          width="164.03519"
          id="rect10544-7-0"
-         style="opacity:0.8;fill:#c9c9c9;fill-opacity:0.98823529;stroke:#4993ca;stroke-width:2.5;stroke-linecap:square;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0" />
+         style="opacity:0.8;fill:#c9c9c9;fill-opacity:0.98823529;stroke:#4993ca;stroke-width:2.5;stroke-linecap:square;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
       <text
-         sodipodi:linespacing="125%"
          id="text12000-7-3"
          y="471.33603"
-         x="748.73444"
-         style="font-size:14px;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;text-align:start;line-height:125%;writing-mode:lr-tb;text-anchor:start;opacity:0.8;fill:#000000;fill-opacity:1;stroke:none;font-family:Trebuchet MS"
+         x="600.73444"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;line-height:0%;font-family:'Trebuchet MS';text-align:start;writing-mode:lr-tb;text-anchor:start;opacity:0.8;fill:#000000;fill-opacity:1;stroke:none"
          xml:space="preserve"><tspan
            y="471.33603"
-           x="748.73444"
+           x="600.73444"
            id="tspan12002-2-5"
-           sodipodi:role="line">File output</tspan></text>
+           sodipodi:role="line"
+           style="font-size:14px;line-height:1.25">File output</tspan></text>
       <text
          id="text12730-3-8"
          y="485.70197"
-         x="843.3219"
-         style="font-size:11.69373512px;font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;text-align:start;line-height:125%;writing-mode:lr-tb;text-anchor:start;opacity:0.8;fill:#000000;fill-opacity:1;stroke:none;font-family:Trebuchet MS"
-         xml:space="preserve"
-         sodipodi:linespacing="125%"><tspan
+         x="695.3219"
+         style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;line-height:0%;font-family:'Trebuchet MS';text-align:start;writing-mode:lr-tb;text-anchor:start;opacity:0.8;fill:#000000;fill-opacity:1;stroke:none"
+         xml:space="preserve"><tspan
            y="485.70197"
-           x="843.3219"
+           x="695.3219"
            id="tspan12732-7-5"
-           sodipodi:role="line">om_file</tspan></text>
+           sodipodi:role="line"
+           style="font-size:11.69373512px;line-height:1.25">om_file</tspan></text>
       <text
          xml:space="preserve"
-         style="font-size:10px;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;text-indent:0;text-align:start;text-decoration:none;line-height:normal;letter-spacing:normal;word-spacing:normal;text-transform:none;direction:ltr;block-progression:tb;writing-mode:lr-tb;text-anchor:start;color:#000000;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1px;marker:none;visibility:visible;display:inline;overflow:visible;enable-background:accumulate;font-family:Bitstream Vera Sans"
-         x="750.82526"
+         style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;line-height:0%;font-family:'Bitstream Vera Sans';text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-anchor:start;display:inline;overflow:visible;visibility:visible;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1px;marker:none;enable-background:accumulate"
+         x="602.82526"
          y="485.82285"
          id="text7038"><tspan
            sodipodi:role="line"
            id="tspan7040"
-           x="750.82526"
-           y="485.82285">/var/log/error.log</tspan></text>
-      <g
-         transform="matrix(0.79808918,0,0,1,338.45632,97.427289)"
-         style="opacity:0.8"
-         id="g6878-2-8">
-        <path
-           sodipodi:nodetypes="cc"
-           id="path10399-5-0"
-           d="m 379.0037,375.25995 c 57.33614,-0.0482 57.61795,-0.10399 108.09772,-0.3665"
-           style="fill:#4993ca;fill-opacity:0.98739492;fill-rule:evenodd;stroke:#4993ca;stroke-width:2.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:0.98739492;stroke-dasharray:none;stroke-dashoffset:0;marker-end:none" />
-        <path
-           sodipodi:nodetypes="ccc"
-           id="path6876-3-2"
-           d="m 478.59617,370.53101 11.11168,4.54569 -11.61675,4.0406"
-           style="fill:none;stroke:#4993ca;stroke-width:2.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:0.98823529;stroke-dasharray:none" />
-      </g>
-      <rect
-         rx="8"
-         ry="8"
-         y="355.23178"
-         x="478.26675"
-         height="45.898663"
-         width="164.03519"
-         id="rect10544-7-6-9"
-         style="opacity:0.8;fill:#c9c9c9;fill-opacity:0.98823529;stroke:#4993ca;stroke-width:2.5;stroke-linecap:square;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0" />
-      <text
-         sodipodi:linespacing="125%"
-         id="text12000-7-8-0"
-         y="375.83713"
-         x="491.05063"
-         style="font-size:14px;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;text-align:start;line-height:125%;writing-mode:lr-tb;text-anchor:start;opacity:0.8;fill:#000000;fill-opacity:1;stroke:none;font-family:Trebuchet MS"
-         xml:space="preserve"><tspan
-           y="375.83713"
-           x="491.05063"
-           id="tspan12002-2-1-8"
-           sodipodi:role="line">Message filter</tspan></text>
-      <text
-         id="text12730-3-3-3"
-         y="392.34592"
-         x="574.92371"
-         style="font-size:11.69373512px;font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;text-align:start;line-height:125%;writing-mode:lr-tb;text-anchor:start;opacity:0.8;fill:#000000;fill-opacity:1;stroke:none;font-family:Trebuchet MS"
-         xml:space="preserve"
-         sodipodi:linespacing="125%"><tspan
-           y="392.34592"
-           x="574.92371"
-           id="tspan12732-7-6-8"
-           sodipodi:role="line">pm_filter</tspan></text>
+           x="602.82526"
+           y="485.82285"
+           style="font-size:10px;line-height:0">/var/log/error.log</tspan></text>
       <rect
          rx="8"
          ry="8"
          y="354.51749"
-         x="735.40948"
+         x="587.40948"
          height="45.898663"
          width="164.03519"
          id="rect10544-7-0-7"
-         style="opacity:0.8;fill:#c9c9c9;fill-opacity:0.98823529;stroke:#4993ca;stroke-width:2.5;stroke-linecap:square;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0" />
+         style="opacity:0.8;fill:#c9c9c9;fill-opacity:0.98823529;stroke:#4993ca;stroke-width:2.5;stroke-linecap:square;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
       <text
-         sodipodi:linespacing="125%"
          id="text12000-7-3-3"
          y="374.40854"
-         x="749.62201"
-         style="font-size:14px;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;text-align:start;line-height:125%;writing-mode:lr-tb;text-anchor:start;opacity:0.8;fill:#000000;fill-opacity:1;stroke:none;font-family:Trebuchet MS"
+         x="601.62201"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;line-height:0%;font-family:'Trebuchet MS';text-align:start;writing-mode:lr-tb;text-anchor:start;opacity:0.8;fill:#000000;fill-opacity:1;stroke:none"
          xml:space="preserve"><tspan
            y="374.40854"
-           x="749.62201"
+           x="601.62201"
            id="tspan12002-2-5-1"
-           sodipodi:role="line">File output</tspan></text>
+           sodipodi:role="line"
+           style="font-size:14px;line-height:1.25">File output</tspan></text>
       <text
          id="text12730-3-8-0"
          y="388.77451"
-         x="844.20941"
-         style="font-size:11.69373512px;font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;text-align:start;line-height:125%;writing-mode:lr-tb;text-anchor:start;opacity:0.8;fill:#000000;fill-opacity:1;stroke:none;font-family:Trebuchet MS"
-         xml:space="preserve"
-         sodipodi:linespacing="125%"><tspan
+         x="696.20941"
+         style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;line-height:0%;font-family:'Trebuchet MS';text-align:start;writing-mode:lr-tb;text-anchor:start;opacity:0.8;fill:#000000;fill-opacity:1;stroke:none"
+         xml:space="preserve"><tspan
            y="388.77451"
-           x="844.20941"
+           x="696.20941"
            id="tspan12732-7-5-0"
-           sodipodi:role="line">om_file</tspan></text>
+           sodipodi:role="line"
+           style="font-size:11.69373512px;line-height:1.25">om_file</tspan></text>
       <text
          xml:space="preserve"
-         style="font-size:10px;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;text-indent:0;text-align:start;text-decoration:none;line-height:normal;letter-spacing:normal;word-spacing:normal;text-transform:none;direction:ltr;block-progression:tb;writing-mode:lr-tb;text-anchor:start;opacity:0.8;color:#000000;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1px;marker:none;visibility:visible;display:inline;overflow:visible;enable-background:accumulate;font-family:Bitstream Vera Sans"
-         x="751.71283"
+         style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;line-height:0%;font-family:'Bitstream Vera Sans';text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-anchor:start;display:inline;overflow:visible;visibility:visible;opacity:0.8;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1px;marker:none;enable-background:accumulate"
+         x="603.71283"
          y="388.89536"
          id="text7038-5"><tspan
            sodipodi:role="line"
            id="tspan7040-0"
-           x="751.71283"
-           y="388.89536">/var/log/mail.log</tspan></text>
+           x="603.71283"
+           y="388.89536"
+           style="font-size:10px;line-height:0">/var/log/mail.log</tspan></text>
       <g
-         transform="matrix(0.79808918,0,0,1,339.34395,0.49981697)"
-         style="opacity:0.8"
-         id="g6878-2-8-3">
-        <path
-           sodipodi:nodetypes="cc"
-           id="path10399-5-0-1"
-           d="m 379.0037,375.25995 c 57.33614,-0.0482 57.61795,-0.10399 108.09772,-0.3665"
-           style="fill:#4993ca;fill-opacity:0.98739492;fill-rule:evenodd;stroke:#4993ca;stroke-width:2.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:0.98739492;stroke-dasharray:none;stroke-dashoffset:0;marker-end:none" />
-        <path
-           sodipodi:nodetypes="ccc"
-           id="path6876-3-2-8"
-           d="m 478.59617,370.53101 11.11168,4.54569 -11.61675,4.0406"
-           style="fill:none;stroke:#4993ca;stroke-width:2.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:0.98823529;stroke-dasharray:none" />
-      </g>
-      <g
-         transform="matrix(0.72331444,-0.33728706,0.42261826,0.90630779,-38.620482,203.94192)"
+         transform="matrix(0.72331444,-0.33728706,0.42261826,0.90630779,71.379518,203.94192)"
          style="opacity:0.8"
          id="g6878-2-9">
         <path
            sodipodi:nodetypes="cc"
            id="path10399-5-2"
            d="m 379.0037,375.25995 c 57.33614,-0.0482 57.61795,-0.10399 108.09772,-0.3665"
-           style="fill:#4993ca;fill-opacity:0.98739492;fill-rule:evenodd;stroke:#4993ca;stroke-width:2.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:0.98739492;stroke-dasharray:none;stroke-dashoffset:0;marker-end:none" />
+           style="fill:#4993ca;fill-opacity:0.98739492;fill-rule:evenodd;stroke:#4993ca;stroke-width:2.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:0.98739492;marker-end:none"
+           inkscape:connector-curvature="0" />
         <path
            sodipodi:nodetypes="ccc"
            id="path6876-3-9"
            d="m 478.59617,370.53101 11.11168,4.54569 -11.61675,4.0406"
-           style="fill:none;stroke:#4993ca;stroke-width:2.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:0.98823529;stroke-dasharray:none" />
+           style="fill:none;stroke:#4993ca;stroke-width:2.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:0.98823529"
+           inkscape:connector-curvature="0" />
       </g>
     </g>
   </g>

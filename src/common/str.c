@@ -548,6 +548,42 @@ nx_string_t *nx_string_sprintf_append(nx_string_t 	*str,
 }
 
 
+uint32_t nx_string_replace(nx_string_t *str, uint32_t pos, uint32_t len, const char *to, int n)
+{
+    int to_len;
+
+    if ( pos >= str->len )
+    {
+	return str->len;
+    }
+
+    if ( pos + len > str->len )
+    {
+        len = str->len - pos;
+    }
+    to_len = (n == -1) ? (int) strlen(to) : n;
+
+    ASSERT(to_len >= 0);
+
+    if ( str->len >= _string_limit - 1 )
+    {
+	// this avoids printing too much limit errors in ensure_size(),
+	// it's not possible to append anyway, so just don't do anything
+	return (str->len);
+    }
+    uint32_t new_size = str->len - len + (uint32_t)to_len;
+    ensure_size(str, new_size + 1, TRUE); // including trailing zero
+
+    memmove(str->buf + pos + to_len, str->buf + pos + len, str->len - pos - len + 1); // including trailing zero
+    if ( to_len > 0 )
+    {
+	memcpy(str->buf + pos, to, (size_t) to_len);
+    }
+    str->len = new_size;
+    return pos + (uint32_t)to_len;
+}
+
+
 nx_string_t *nx_string_escape(nx_string_t *str)
 {
     size_t i;
@@ -718,6 +754,293 @@ size_t nx_string_unescape_c(char *str)
     }
 
     return ( len );
+}
+
+
+
+/**
+ * Escapes the following json characters: ", \\, /, \b, \f, \n, \r, \t
+ * plus invalid UTF-8 characters.
+ */
+nx_string_t *nx_string_escape_json(nx_string_t *str)
+{
+    uint32_t i;
+    char u_sequence[7];
+
+    nx_string_validate_utf8(str, TRUE, FALSE);
+
+    for ( i = 0; i < str->len; i ++ )
+    {
+	// Skip UTF-8 chars:
+	if ( str->buf[i] & 0x80 )
+	{
+	    continue;
+	}
+	switch ( str->buf[i] )
+	{
+	    case '"':
+	        i = nx_string_replace(str, i, 1, "\\\"", 2) - 1;
+		break;
+	    case '\\':
+		i = nx_string_replace(str, i, 1, "\\\\", 2) - 1;
+		break;
+	    case '/':
+		i = nx_string_replace(str, i, 1, "\\/", 2) - 1;
+		break;
+	    case '\b':
+		i = nx_string_replace(str, i, 1, "\\b", 2) - 1;
+		break;
+	    case '\f':
+		i = nx_string_replace(str, i, 1, "\\f", 2) - 1;
+		break;
+	    case '\n':
+		i = nx_string_replace(str, i, 1, "\\n", 2) - 1;
+		break;
+	    case '\r':
+		i = nx_string_replace(str, i, 1, "\\r", 2) - 1;
+		break;
+	    case '\t':
+		i = nx_string_replace(str, i, 1, "\\t", 2) - 1;
+		break;
+	    default:
+	        if ( ((uint8_t) str->buf[i]) <= 0x1F )
+	        {
+	            // replace with '\u00XX
+	            apr_snprintf(u_sequence, 7, "\\u00%02x", (uint8_t)str->buf[i]);
+	            i = nx_string_replace(str, i, 1, u_sequence, 6) - 1;
+	        }
+		break;
+	}
+
+    }
+
+    return str;
+}
+
+
+
+/**
+ * Unscapes the following json characters: ", \\, /, \b, \f, \n, \r, \t.
+ */
+
+static int _nx_string_hex_to_digit(unsigned int *val, const unsigned char *hex)
+{
+    unsigned int i;
+
+    for ( i = 0; i < 4; ++i )
+    {
+        unsigned char c = hex[i];
+
+        if ( (c >= '0') && (c <= '9') )
+        {
+            c -= '0';
+        }
+        else if ( (c >= 'a') && (c <= 'f') )
+        {
+            c = c - 'a' + 10;
+        }
+        else if ( (c >= 'A') && (c <= 'F') )
+        {
+            c = c - 'A' + 10;
+        }
+        else
+        {
+            return -1;
+        }
+
+        *val = (*val << 4) | c;
+    }
+
+    return 0;
+}
+
+static int _nx_string_UTF32_to_UTF8(unsigned int codepoint, char *utf8Buf)
+{
+    if ( codepoint < 0x80 )
+    {
+        utf8Buf[0] = (char) codepoint;
+        utf8Buf[1] = 0;
+        return 1;
+    }
+    else if ( codepoint < 0x0800 )
+    {
+        utf8Buf[0] = (char) ((codepoint >> 6) | 0xC0);
+        utf8Buf[1] = (char) ((codepoint & 0x3F) | 0x80);
+        utf8Buf[2] = 0;
+        return 2;
+    }
+    else if ( codepoint < 0x10000 )
+    {
+        utf8Buf[0] = (char) ((codepoint >> 12) | 0xE0);
+        utf8Buf[1] = (char) (((codepoint >> 6) & 0x3F) | 0x80);
+        utf8Buf[2] = (char) ((codepoint & 0x3F) | 0x80);
+        utf8Buf[3] = 0;
+        return 3;
+    }
+    else if ( codepoint < 0x200000 )
+    {
+        utf8Buf[0] =(char) ((codepoint >> 18) | 0xF0);
+        utf8Buf[1] =(char) (((codepoint >> 12) & 0x3F) | 0x80);
+        utf8Buf[2] =(char) (((codepoint >> 6) & 0x3F) | 0x80);
+        utf8Buf[3] =(char) ((codepoint & 0x3F) | 0x80);
+        utf8Buf[4] = 0;
+        return 4;
+    }
+    else
+    {
+        utf8Buf[0] = '?';
+        utf8Buf[1] = 0;
+        return 1;
+    }
+}
+
+nx_string_t *nx_string_unescape_json(nx_string_t *str)
+{
+    size_t i;
+
+    ASSERT(str != NULL);
+
+    for ( i = 0; str->buf[i] != '\0'; i++ )
+    {
+        if ( str->buf[i] == '\\' )
+        {
+            switch ( str->buf[i + 1] )
+            {
+                case '"':
+                    str->buf[i] = '"';
+                    memmove(str->buf + i + 1, str->buf + i + 2,
+                            str->len - i - 1);
+                    str->len--;
+                    break;
+                case '\\':
+                    str->buf[i] = '\\';
+                    memmove(str->buf + i + 1, str->buf + i + 2,
+                            str->len - i - 1);
+                    str->len--;
+                    break;
+                case '/':
+                    str->buf[i] = '/';
+                    memmove(str->buf + i + 1, str->buf + i + 2,
+                            str->len - i - 1);
+                    str->len--;
+                    break;
+                case 'b':
+                    str->buf[i] = '\b';
+                    memmove(str->buf + i + 1, str->buf + i + 2,
+                            str->len - i - 1);
+                    str->len--;
+                    break;
+                case 'f':
+                    str->buf[i] = '\f';
+                    memmove(str->buf + i + 1, str->buf + i + 2,
+                            str->len - i - 1);
+                    str->len--;
+                    break;
+                case 'n':
+                    str->buf[i] = '\n';
+                    memmove(str->buf + i + 1, str->buf + i + 2,
+                            str->len - i - 1);
+                    str->len--;
+                    break;
+                case 't':
+                    str->buf[i] = '\t';
+                    memmove(str->buf + i + 1, str->buf + i + 2,
+                            str->len - i - 1);
+                    str->len--;
+                    break;
+                case 'r':
+                    str->buf[i] = '\r';
+                    memmove(str->buf + i + 1, str->buf + i + 2,
+                            str->len - i - 1);
+                    str->len--;
+                    break;
+                case 'u':
+                {
+                    char utf8Buf[5];
+                    const char *unescaped = "?";
+                    unsigned int codepoint = 0;
+                    size_t end_pos = i, start_pos = i, unescaped_len = 0;
+
+                    if ( (end_pos + 5) >= str->len )
+                    {
+                        break;
+                    }
+
+                    // points to first digit in \uXXXX
+                    end_pos += 2;
+
+                    if ( _nx_string_hex_to_digit(&codepoint, (unsigned char *) (str->buf + end_pos)) != 0 )
+                    {
+                        // keep string as is
+                        break;
+                    }
+
+                    // points to last digit in \uXXXX
+                    end_pos += 3;
+
+                    // check if this is a lead surrogate
+                    // (codepoint >= 0xD800) && (codepoint <= 0xDBFF)
+                    if ( (codepoint & 0xFC00) == 0xD800 )
+                    {
+                        if ( (end_pos + 6 < str->len) && (str->buf[end_pos + 1] == '\\') && (str->buf[end_pos + 2] == 'u') )
+                        {
+                            unsigned int surrogate = 0;
+
+                            // points to first digit in \uXXXX
+                            end_pos += 3;
+
+                            // check if this is a trail surrogate
+                            // (surrogate >= 0xDC00) && (surrogate <= 0xDFFF)
+                            if ( (_nx_string_hex_to_digit(&surrogate, (unsigned char *) (str->buf + end_pos)) == 0) &&
+                                 ((surrogate & 0xFC00) == 0xDC00) )
+                            {
+                                // points to last digit in \uXXXX
+                                end_pos += 3;
+
+                                codepoint =
+                                    (((codepoint & 0x3F) << 10) |
+                                     ((((codepoint >> 6) & 0xF) + 1) << 16) |
+                                     (surrogate & 0x3FF));
+                            }
+                            else
+                            {
+                                // Missing or invalid trail surrogate
+                                // Replace lead surrogate sequence with 0xFFFD ('?')
+                                end_pos -= 3;
+                                codepoint = 0xFFFD;
+                            }
+                        }
+                        else
+                        {
+                            // Missing trail surrogate
+                            // Replace lead surrogate sequence with 0xFFFD ('?')
+                            codepoint = 0xFFFD;
+                        }
+                    }
+                    else if ( (codepoint & 0xFC00) == 0xDC00 )
+                    {
+                        // Missing lead surrogate
+                        codepoint = 0xFFFD;
+                    }
+
+                    unescaped_len = _nx_string_UTF32_to_UTF8(codepoint, utf8Buf);
+                    unescaped = utf8Buf;
+
+                    memcpy(str->buf + i, unescaped, unescaped_len);
+
+                    // points to the last "unescaped" character in original str,
+                    i += unescaped_len - 1;
+                    memmove(str->buf + i + 1, str->buf + end_pos + 1, str->len - end_pos);
+                    str->len -= end_pos - start_pos - unescaped_len + 1;
+                    break;
+                }
+                default:
+                    break;
+            }
+        }
+    }
+
+    return str;
 }
 
 

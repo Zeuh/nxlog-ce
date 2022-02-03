@@ -29,12 +29,37 @@
  </procedure>
 
  <procedure>
+   <name>parse_kvp</name>
+   <type>global</type>
+   <cb>nx_expr_proc__parse_kvp</cb>
+   <arg>
+    <name>source</name>
+    <type>string</type>
+    <access>r</access>
+   </arg>
+   <arg>
+    <name>prefix</name>
+    <type>string</type>
+    <access>r</access>
+   </arg>
+   <description>
+     <en>Parse the given string key-value pairs and populate the
+     internal fields using the key names prefixed with the value of the second parameter.</en>
+   </description>
+ </procedure>
+
+ <procedure>
    <name>to_kvp</name>
    <type>public</type>
    <cb>nx_expr_proc__to_kvp</cb>
    <description>
-     <en>Format the internal fields as key-value pairs and put this
-     into the `$raw_event` field.</en>
+     <en>
+Format the internal fields as key-value pairs and put this
+into the `$raw_event` field.
+
+Note that directive &lt;&lt;xm_kvp_config_includehiddenfields,IncludeHiddenFields&gt;&gt;
+has an effect on fields included in the output.
+     </en>
    </description>
  </procedure>
 

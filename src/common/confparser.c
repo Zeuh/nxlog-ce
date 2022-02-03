@@ -13,6 +13,7 @@
 #include "../common/cfgfile.h"
 #include "../common/error_debug.h"
 #include "../common/exception.h"
+#include "../common/str.h"
 
 #define NX_LOGMODULE NX_LOGMODULE_CONFIG
 
@@ -772,6 +773,46 @@ void _nx_conf_error(const nx_directive_t *conf,
 
 
 
+/**
+ * Gets last nx_directive_t of directive chain which has directive==key
+ *
+ * @param conf head of directives chain
+ * @param key
+ * @return
+ */
+const nx_directive_t *nx_cfg_lookup(const nx_directive_t *conf, const char *key)
+{
+    ASSERT(conf);
+    ASSERT(key);
+    const nx_directive_t *curr = conf;
+    uint32_t found_directives = 0;
+    const nx_directive_t *last_directive = NULL;
+
+    while ( curr != NULL )
+    {
+	if ( strcasecmp(curr->directive, key) == 0 )
+	{
+	    last_directive = curr;
+	    ++found_directives;
+	}
+	curr = curr->next;
+    }
+
+    if ( found_directives == FALSE )
+    {
+	return ( NULL );
+    }
+
+    if ( found_directives > 1 )
+    {
+	log_warn("directive '%s' has %d occurrences in config file; last one is used ('%s')",
+		 key, found_directives, last_directive->args);
+    }
+    return last_directive;
+}
+
+
+
 const char *nx_cfg_get_value(const nx_directive_t *conf, const char *key)
 {
     const nx_directive_t *curr = conf;
@@ -794,41 +835,42 @@ const char *nx_cfg_get_value(const nx_directive_t *conf, const char *key)
 
 
 /**
- * Will only set the bool value if the key exists
+ * Will only set the bool value if conf is not NULL
  */
-
-void nx_cfg_get_boolean(const nx_directive_t *conf,
-			const char *key,
-			boolean *value)
+void nx_cfg_boolean(const nx_directive_t *conf, boolean *value)
 {
-    const char *val;
-    
-    val = nx_cfg_get_value(conf, key);
+    if ( conf == NULL )
+    {
+	return;
+    }
+    ASSERT(value);
+
+    const char *val = conf->args;
     if ( val != NULL )
     {
 	if ( strcasecmp(val, "true") == 0 )
 	{
-	    *value = TRUE;
+	    (*value) = TRUE;
 	}
 	else if ( strcasecmp(val, "yes") == 0 )
 	{
-	    *value = TRUE;
+	    (*value) = TRUE;
 	}
 	else if ( strcasecmp(val, "1") == 0 )
 	{
-	    *value = TRUE;
+	    (*value) = TRUE;
 	}
 	else if ( strcasecmp(val, "false") == 0 )
 	{
-	    *value = FALSE;
+	    (*value) = FALSE;
 	}
 	else if ( strcasecmp(val, "no") == 0 )
 	{
-	    *value = FALSE;
+	    (*value) = FALSE;
 	}
 	else if ( strcasecmp(val, "0") == 0 )
 	{
-	    *value = FALSE;
+	    (*value) = FALSE;
 	}
 	else
 	{
@@ -837,4 +879,170 @@ void nx_cfg_get_boolean(const nx_directive_t *conf,
     }
 }
 
-    
+
+
+/**
+ * Will only set the bool value if the key exists
+ */
+void nx_cfg_get_boolean(const nx_directive_t *conf,
+			const char *key,
+			boolean *value)
+{
+    nx_cfg_boolean(nx_cfg_lookup(conf, key), value);
+}
+
+char *nx_cfg_unquote_string(const nx_directive_t *conf, apr_pool_t *pool)
+{
+    if ( conf == NULL )
+    {
+	return NULL;
+    }
+    ASSERT(pool);
+
+    size_t len, lastchar;
+    const char *str = conf->args;
+    char *result = NULL;
+
+    if ( str != NULL )
+    {
+	result = apr_palloc(pool, (apr_size_t) strlen(str)+1);
+	strcpy(result, str);
+	lastchar = strlen(result)-1;
+
+	if ( (result[0] == '"') || (result[0] == '\'') )
+	{
+	    if ( result[0] == '"' )
+	    {
+		if ( result[lastchar] != '"' )
+		{ // malformed input "/path/file.txt?
+		    log_warn("Quotation is possibly invalid in %s at %s:%d",
+			     str, conf->filename, conf->line_num);
+		}
+		else
+		{
+		    lastchar = nx_string_unescape_c(result) - 1;
+		}
+	    }
+	    else
+	    { // first char is single quote
+		if ( result[lastchar] != '\'' )
+		{ // malformed input '/path/file.txt?
+		    log_warn("Quotation is possibly invalid %s at %s:%d",
+			     str, conf->filename, conf->line_num);
+		}
+	    }
+	    if ( (result[lastchar] == '"') || (result[lastchar] == '\'') )
+	    { // strip the quotes
+		len = strlen(result);
+		memmove(result, result + 1, len);
+		len--;
+		result[len-1] = '\0';
+	    }
+	    else
+	    { // strip the first quote
+		len = strlen(result);
+		memmove(result, result + 1, len);
+	    }
+	}
+	else if ( (result[lastchar] == '"') || (result[lastchar] == '\'') )
+	{ // malformed input /path/file.txt" or /path/file.txt'
+	    log_warn("Quotation is possibly invalid %s at %s:%d",
+		     str, conf->filename, conf->line_num);
+	    result[lastchar] = '\0';
+	}
+    }
+    return result;
+}
+
+
+
+const char *nx_cfg_get_string_unquoted(const nx_directive_t *conf,
+				       const char *key,
+				       apr_pool_t *pool)
+{
+    return  nx_cfg_unquote_string(nx_cfg_lookup(conf, key), pool);
+}
+
+/**
+ * Throws an exception in case of hex value read error
+ *
+ * @param conf
+ * @param hex_allowed hexadecimal character value allowed
+ * @return character value of the directive OR '\0' in case of invalid format character value
+ */
+char nx_cfg_get_char(const nx_directive_t *conf, boolean hex_allowed)
+{
+    ASSERT(conf != NULL);
+
+    const char *str = conf->args;
+    char retval = '\0';
+    size_t len;
+    long int val;
+
+    ASSERT(str != NULL);
+
+    len = strlen(str);
+    switch ( len )
+    {
+	case 3:
+	    if ( (str[0] == '"') && (str[2] == '"') )
+	    {
+		retval = str[1];
+	    }
+	    else if ( (str[0] == '\'') && (str[2] == '\'') )
+	    {
+		retval = str[1];
+	    }
+	    break;
+	case 2:
+	    if ( str[0] == '\\' )
+	    {
+		switch ( str[1] )
+		{
+		    case 'a': //audible alert (bell)
+			retval = '\a';
+			break;
+		    case 'b': // backspace
+			retval = '\b';
+			break;
+		    case 't': // horizontal tab
+			retval = '\t';
+			break;
+		    case 'n': // newline
+			retval = '\n';
+			break;
+		    case 'v': // vertical tab
+			retval = '\v';
+			break;
+		    case 'f': // formfeed
+			retval = '\f';
+			break;
+		    case 'r': // carriage return
+			retval = '\r';
+			break;
+		    default:
+			break;
+		}
+	    }
+	    break;
+	case 1:
+	    retval = str[0];
+	    break;
+	default:
+	    if ( (hex_allowed == TRUE) && (strncasecmp(str, "0X", 2) == 0) )
+	    {
+		if ( sscanf(str, "%lx", &val) != 1 )
+		{
+		    throw_msg("couldn't parse integer: %s", str);
+		}
+		else
+		{
+		    retval = (char) val;
+		}
+	    }
+	    break;
+    }
+
+    return ( retval );
+}
+

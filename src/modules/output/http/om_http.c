@@ -404,7 +404,7 @@ static void om_http_connect(nx_module_t *module)
 	if ( modconf->server.https == TRUE )
 	{
 	    ASSERT(modconf->ssl == NULL);
-	    modconf->ssl = nx_ssl_from_socket(&(modconf->ssl_ctx), modconf->sock);
+	    modconf->ssl = nx_ssl_from_socket(&(modconf->ssl_ctx), modconf->sock, 0, NULL);
 	    CHECKERR_MSG(apr_socket_opt_set(modconf->sock, APR_SO_NONBLOCK, 0),
 			 "couldn't set SO_NONBLOCK on connecting socket");
 	    CHECKERR_MSG(apr_socket_timeout_set(modconf->sock, OM_HTTP_TIMEOUT_SEC * APR_USEC_PER_SEC),
@@ -894,7 +894,7 @@ static void om_http_config(nx_module_t *module)
 	    {
 		nx_conf_error(curr, "HTTPSCertFile is already defined");
 	    }
-	    modconf->ssl_ctx.certfile = apr_pstrdup(module->pool, curr->args);
+	    modconf->ssl_ctx.certfile = nx_cfg_unquote_string(curr, module->pool);
 	}
 	else if ( strcasecmp(curr->directive, "httpscertkeyfile") == 0 )
 	{
@@ -902,7 +902,7 @@ static void om_http_config(nx_module_t *module)
 	    {
 		nx_conf_error(curr, "HTTPSCertKeyFile is already defined");
 	    }
-	    modconf->ssl_ctx.certkeyfile = apr_pstrdup(module->pool, curr->args);
+	    modconf->ssl_ctx.certkeyfile = nx_cfg_unquote_string(curr, module->pool);
 	}
 	else if ( strcasecmp(curr->directive, "httpskeypass") == 0 )
 	{
@@ -918,7 +918,7 @@ static void om_http_config(nx_module_t *module)
 	    {
 		nx_conf_error(curr, "HTTPSCAFile is already defined");
 	    }
-	    modconf->ssl_ctx.cafile = apr_pstrdup(module->pool, curr->args);
+	    modconf->ssl_ctx.cafile = nx_cfg_unquote_string(curr, module->pool);
 	}
 	else if ( strcasecmp(curr->directive, "httpscadir") == 0 )
 	{
@@ -926,7 +926,7 @@ static void om_http_config(nx_module_t *module)
 	    {
 		nx_conf_error(curr, "HTTPSCADir is already defined");
 	    }
-	    modconf->ssl_ctx.cadir = apr_pstrdup(module->pool, curr->args);
+	    modconf->ssl_ctx.cadir = nx_cfg_unquote_string(curr, module->pool);
 	}
 	else if ( strcasecmp(curr->directive, "httpscrlfile") == 0 )
 	{
@@ -934,7 +934,7 @@ static void om_http_config(nx_module_t *module)
 	    {
 		nx_conf_error(curr, "HTTPSCRLFile is already defined");
 	    }
-	    modconf->ssl_ctx.crlfile = apr_pstrdup(module->pool, curr->args);
+	    modconf->ssl_ctx.crlfile = nx_cfg_unquote_string(curr, module->pool);
 	}
 	else if ( strcasecmp(curr->directive, "httpscrldir") == 0 )
 	{
@@ -942,7 +942,7 @@ static void om_http_config(nx_module_t *module)
 	    {
 		nx_conf_error(curr, "HTTPSCRLDir is already defined");
 	    }
-	    modconf->ssl_ctx.crldir = apr_pstrdup(module->pool, curr->args);
+	    modconf->ssl_ctx.crldir = nx_cfg_unquote_string(curr, module->pool);
 	}
 	else if ( strcasecmp(curr->directive, "HTTPSRequireCert") == 0 )
 	{

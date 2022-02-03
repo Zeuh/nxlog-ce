@@ -13,6 +13,7 @@
 #include "date.h"
 #include "exception.h"
 #include "../core/nxlog.h"
+#include "inet_pton.h"
 
 #define NX_LOGMODULE NX_LOGMODULE_CORE
 
@@ -680,8 +681,6 @@ nx_value_t *nx_value_parse_ip4addr(nx_value_t *retval, const char *string)
 
 
 #if APR_HAVE_IPV6
-// This is a hack because apr does not define this function in the headers, though available
-int apr_inet_pton(int af, const char *src, void *dst);
 
 nx_value_t *nx_value_parse_ip6addr(const char *string)
 {
@@ -690,7 +689,7 @@ nx_value_t *nx_value_parse_ip6addr(const char *string)
     int i;
 
     memset(&in6addr, 0, sizeof(struct in6_addr));
-    if ( apr_inet_pton(AF_INET6, string, &in6addr) != 1 )
+    if ( nx_inet_pton(AF_INET6, string, &in6addr) != 1 )
     {
 	CHECKERR_MSG(APR_FROM_OS_ERROR(errno),"couldn't parse IPv6 address: %s", string);
     }

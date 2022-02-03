@@ -24,7 +24,8 @@ static void xm_kvp_config(nx_module_t *module)
     module->config = modconf;
 
     nx_kvp_ctx_init(&(modconf->ctx));
-//    modconf->ctx.quote_method = 0;
+    modconf->ctx.quote_method = 0;
+    modconf->ctx.include_hidden_fields = TRUE;
 
     while ( curr != NULL )
     {
@@ -37,7 +38,7 @@ static void xm_kvp_config(nx_module_t *module)
 	    {
 		nx_conf_error(curr, "KeyQuoteChar needs a parameter");
 	    }
-	    tmpchar = nx_kvp_get_config_char(curr->args);
+	    tmpchar = nx_cfg_get_char(curr, FALSE);
 	    if ( tmpchar == '\0' )
 	    {
 		nx_conf_error(curr, "invalid KeyQuoteChar parameter: %s", curr->args);
@@ -50,7 +51,7 @@ static void xm_kvp_config(nx_module_t *module)
 	    {
 		nx_conf_error(curr, "ValueQuoteChar needs a parameter");
 	    }
-	    tmpchar = nx_kvp_get_config_char(curr->args);
+	    tmpchar = nx_cfg_get_char(curr, FALSE);
 	    if ( tmpchar == '\0' )
 	    {
 		nx_conf_error(curr, "invalid ValueQuoteChar parameter: %s", curr->args);
@@ -63,7 +64,7 @@ static void xm_kvp_config(nx_module_t *module)
 	    {
 		nx_conf_error(curr, "EscapeChar needs a parameter");
 	    }
-	    tmpchar = nx_kvp_get_config_char(curr->args);
+	    tmpchar = nx_cfg_get_char(curr, FALSE);
 	    if ( tmpchar == '\0' )
 	    {
 		nx_conf_error(curr, "invalid EscapeChar parameter: %s", curr->args);
@@ -76,7 +77,7 @@ static void xm_kvp_config(nx_module_t *module)
 	    {
 		nx_conf_error(curr, "KVDelimiter needs a parameter");
 	    }
-	    tmpchar = nx_kvp_get_config_char(curr->args);
+	    tmpchar = nx_cfg_get_char(curr, FALSE);
 	    if ( tmpchar == '\0' )
 	    {
 		nx_conf_error(curr, "invalid KVDelimiter parameter: %s", curr->args);
@@ -89,7 +90,7 @@ static void xm_kvp_config(nx_module_t *module)
 	    {
 		nx_conf_error(curr, "KVPDelimiter needs a parameter");
 	    }
-	    tmpchar = nx_kvp_get_config_char(curr->args);
+	    tmpchar = nx_cfg_get_char(curr, FALSE);
 	    if ( tmpchar == '\0' )
 	    {
 		nx_conf_error(curr, "invalid KVPDelimiter parameter: %s", curr->args);
@@ -98,18 +99,50 @@ static void xm_kvp_config(nx_module_t *module)
 	}
 	else if ( strcasecmp(curr->directive, "EscapeControl") == 0 )
 	{
-	    nx_cfg_get_boolean(module->directives, "EscapeControl",
-			       &(modconf->ctx.escape_control));
+	    nx_cfg_boolean(curr, &(modconf->ctx.escape_control));
 	}
-
-	curr = curr->next;
+	else if ( strcasecmp(curr->directive, "DetectNumericValues") == 0 )
+	{
+	    nx_cfg_boolean(curr, &(modconf->ctx.detectnumericvalues));
+	}
+	else if ( strcasecmp(curr->directive, "QuoteMethod") == 0 )
+	{
+	    if ( modconf->ctx.quote_method != 0 )
+	    {
+		nx_conf_error(curr, "QuoteMethod already declared");
+	    }
+	    if ( strcasecmp(curr->args, "delimiter") == 0 )
+	    {
+		modconf->ctx.quote_method = NX_KVP_QUOTE_METHOD_DELIMITER;
+	    }
+	    else if ( strcasecmp(curr->args, "all") == 0 )
+	    {
+		modconf->ctx.quote_method = NX_KVP_QUOTE_METHOD_ALL;
+	    }
+	    else if ( strcasecmp(curr->args, "none") == 0 )
+	    {
+		modconf->ctx.quote_method = NX_KVP_QUOTE_METHOD_NONE;
+	    }
+	    else
+	    {
+		nx_conf_error(curr, "Invalid parameter for QuoteMethod: %s", curr->args);
+	    }
+        }
+	else if ( strcasecmp(curr->directive, "IncludeHiddenFields") == 0 )
+	{
+            nx_cfg_boolean(curr, &(modconf->ctx.include_hidden_fields));
+	}
+        else
+        {
+            nx_conf_error(curr, "invalid keyword: %s", curr->directive);
+        }
+        curr = curr->next;
     }
-/*
+
     if ( modconf->ctx.quote_method == 0 )
     {
-	modconf->ctx.quote_method = NX_KVP_QUOTE_METHOD_AUTO;
+	modconf->ctx.quote_method = NX_KVP_QUOTE_METHOD_DELIMITER;
     }
-*/
 }
 
 

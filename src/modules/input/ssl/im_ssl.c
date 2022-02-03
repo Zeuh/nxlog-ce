@@ -152,7 +152,7 @@ static void im_ssl_accept(nx_module_t *module)
 
 	    nx_module_pollset_add_socket(module, imconf->listensock, APR_POLLIN | APR_POLLHUP);
 	    
-	    ssl = nx_ssl_from_socket(&(imconf->ssl_ctx), sock);
+	    ssl = nx_ssl_from_socket(&(imconf->ssl_ctx), sock, 0, NULL);
 	    ASSERT(ssl != NULL);
 	    SSL_set_accept_state(ssl);
 	    //SSL_accept(ssl);
@@ -388,7 +388,7 @@ static void im_ssl_config(nx_module_t *module)
 	    {
 		nx_conf_error(curr, "CertFile is already defined");
 	    }
-	    imconf->ssl_ctx.certfile = apr_pstrdup(module->pool, curr->args);
+	    imconf->ssl_ctx.certfile = nx_cfg_unquote_string(curr, module->pool);
 	}
 	else if ( strcasecmp(curr->directive, "certkeyfile") == 0 )
 	{
@@ -396,7 +396,7 @@ static void im_ssl_config(nx_module_t *module)
 	    {
 		nx_conf_error(curr, "CertKeyFile is already defined");
 	    }
-	    imconf->ssl_ctx.certkeyfile = apr_pstrdup(module->pool, curr->args);
+	    imconf->ssl_ctx.certkeyfile = nx_cfg_unquote_string(curr, module->pool);
 	}
 	else if ( strcasecmp(curr->directive, "keypass") == 0 )
 	{
@@ -412,7 +412,7 @@ static void im_ssl_config(nx_module_t *module)
 	    {
 		nx_conf_error(curr, "CAFile is already defined");
 	    }
-	    imconf->ssl_ctx.cafile = apr_pstrdup(module->pool, curr->args);
+	    imconf->ssl_ctx.cafile = nx_cfg_unquote_string(curr, module->pool);
 	}
 	else if ( strcasecmp(curr->directive, "cadir") == 0 )
 	{
@@ -420,7 +420,7 @@ static void im_ssl_config(nx_module_t *module)
 	    {
 		nx_conf_error(curr, "CADir is already defined");
 	    }
-	    imconf->ssl_ctx.cadir = apr_pstrdup(module->pool, curr->args);
+	    imconf->ssl_ctx.cadir = nx_cfg_unquote_string(curr, module->pool);
 	}
 	else if ( strcasecmp(curr->directive, "crlfile") == 0 )
 	{
@@ -428,7 +428,7 @@ static void im_ssl_config(nx_module_t *module)
 	    {
 		nx_conf_error(curr, "CRLFile is already defined");
 	    }
-	    imconf->ssl_ctx.crlfile = apr_pstrdup(module->pool, curr->args);
+	    imconf->ssl_ctx.crlfile = nx_cfg_unquote_string(curr, module->pool);
 	}
 	else if ( strcasecmp(curr->directive, "crldir") == 0 )
 	{
@@ -436,7 +436,7 @@ static void im_ssl_config(nx_module_t *module)
 	    {
 		nx_conf_error(curr, "CRLDir is already defined");
 	    }
-	    imconf->ssl_ctx.crldir = apr_pstrdup(module->pool, curr->args);
+	    imconf->ssl_ctx.crldir = nx_cfg_unquote_string(curr, module->pool);
 	}
 	else if ( strcasecmp(curr->directive, "RequireCert") == 0 )
 	{

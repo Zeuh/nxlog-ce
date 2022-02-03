@@ -124,6 +124,56 @@ DirCheckInterval:: This directive specifies how frequently, in
   cannot be rotated out and the {productName} process is causing high
   CPU load.
 
+[[im_file_config_directoryreadingorder]]
+ReadOrder:: This optional directive specifies the reading order
+of the elements in a directory. The accepted values are *none*, *CtimeOldestFirst*,
+*CtimeNewestFirst* (*Ctime* is file creating time),
+*MtimeOldestFirst*,  *MtimeNewestFirst* (*Mtime* is file modification time),
+*NameAsc* and *NameDesc* (sort is done according to ASCII codes of name characters).
+If directive is not specified then *none* is used as a default
+which means that the order of entries read from the directory is not specified.
+
+
+[[im_file_config_exclude]]
+Exclude:: This directive can specify a file or a set of files (using
+  wildcards) to be excluded. More than one occurrence of the *Exclude*
+  directive can be specified.
+
+[[im_file_config_inputtype]]
+InputType:: See the <<config_inputtype,InputType>> directive in the
+  list of common module directives. If this directive is not specified
+  the default is <<config_outputtype_linebased,LineBased>> (the module
+  will use CRLF as the record terminator on Windows, or LF on Unix).
++
+This directive also supports data converters, see the description in the
+<<config_inputtype_streams,InputType>> section.
+
+[[im_file_config_noescape]]
+NoEscape:: This boolean directive specifies whether the backslash (`\`) in
+  file paths should be disabled as an escape sequence. This is especially
+  useful for file paths on Windows. By default, *NoEscape* is FALSE (backslash
+  escaping is enabled and the path separator on Windows must be escaped).
+
+[[im_file_config_oneof]]
+OnEOF:: This optional block directive can be used to specify a group of
+  statements to execute when a file has been fully read (on end-of-file). Only
+  one *OnEOF* block can be specified per _im_file_ module instance. The
+  following directives are used inside this block.
++
+--
+[[im_file_config_oneof_exec]]
+Exec::: This mandatory directive specifies the actions to execute after EOF
+  has been detected and the grace period has passed. Like the normal
+  <<config_module_exec,Exec>> directive, the *OnEOF* *Exec* can be specified
+  as a normal directive or a block directive.
+
+[[im_file_config_oneof_gracetimeout]]
+GraceTimeout::: This optional directive specifies the time in seconds to wait
+  before executing the actions configured in the
+  <<im_file_config_oneof_exec,Exec>> block or directive. The default is 1
+  second.
+--
+
 [[im_file_config_pollinterval]]
 PollInterval:: This directive specifies how frequently the module will
   check for new files and new log entries, in seconds. If this
@@ -133,14 +183,17 @@ PollInterval:: This directive specifies how frequently the module will
 
 [[im_file_config_readfromlast]]
 ReadFromLast:: This optional boolean directive instructs the module to
-  only read logs which arrived after {productName} was started if the
-  saved position could not be read (for example on first start). When
-  <<im_file_config_savepos,SavePos>> is TRUE and a previously saved
-  position value could be read, the module will resume reading from
-  this saved position. If *ReadFromLast* is FALSE, the module will
-  read all logs from the file. This can result in quite a lot of
-  messages, and is usually not the expected behavior. If this
-  directive is not specified, it defaults to TRUE.
+  only read logs which arrive after {productName} is started. This directive
+  comes into effect if a saved position is not found, for example on first
+  start, or when the <<im_file_config_savepos,SavePos>> directive is `FALSE`.
+  When the *SavePos* directive is `TRUE` and a
+  previously saved position is found, the module will always resume reading from
+  the saved position. If *ReadFromLast* is `FALSE`, the module will read all
+  logs from the beginning of the file. This can result in a lot of messages
+  and is usually not the expected behavior. If this directive is not specified,
+  it defaults to `TRUE`.
++
+include::../readfromlast_savepos_matrix.adoc[]
 
 [[im_file_config_recursive]]
 Recursive:: If set to TRUE, this boolean directive specifies that
@@ -173,12 +226,15 @@ NOTE: It is recommended to use a naming scheme for rotated files so
       renaming issue with this directive.
 
 [[im_file_config_savepos]]
-SavePos:: If this boolean directive is set to TRUE, the file position
+SavePos:: If this boolean directive is set to `TRUE`, the file position
   will be saved when {productName} exits. The file position will be
-  read from the cache file upon startup. The default is TRUE: the file
-  position will be saved if this directive is not specified. Even if
-  *SavePos* is enabled, it can be explicitly turned off with the
-  global <<config_global_nocache,NoCache>> directive.
+  read from the cache file upon startup. The default is `TRUE`, the file
+  position will be saved if this directive is not specified. This directive
+  affects the outcome of the <<im_file_config_readfromlast,ReadFromLast>>
+  directive. The *SavePos* directive can be overridden by the global
+  <<config_global_nocache,NoCache>> directive.
+
+
 
 include::../../apidoc-im_file.adoc[]
 

@@ -113,6 +113,58 @@ nx_ctx_t *nx_ctx_get()
 
 
 
+void *nx_ctx_data_get(nx_ctx_t * ctx, const char * key)
+{
+    nx_ctx_data_t *cur;
+    void *retval = NULL;
+
+    ASSERT(ctx != NULL);
+
+    cur = ctx->data;
+
+    while ( cur != NULL )
+    {
+	if ( strcmp(cur->key, key) == 0 )
+	{
+	    retval = cur->data;
+	    break;
+	}
+	cur = cur->next;
+    }
+
+    return ( retval );
+}
+
+
+
+void nx_ctx_data_set(nx_ctx_t * ctx, const char * key, void * data)
+{
+    nx_ctx_data_t *new;
+    nx_ctx_data_t *cur;
+
+    ASSERT(ctx != NULL);
+
+    cur = ctx->data;
+
+    while ( cur != NULL )
+    {
+	if ( strcmp(cur->key, key) == 0 )
+	{
+	    cur->data = data;
+	    return;
+	}
+	cur = cur->next;
+    }
+
+    new = apr_palloc(ctx->pool, sizeof(nx_module_data_t));
+    new->key = apr_pstrdup(ctx->pool, key);
+    new->data = data;
+    new->next = ctx->data;
+    ctx->data = new;
+}
+
+
+
 void nx_module_remove_events(nx_module_t *module)
 {
     nx_ctx_t *ctx;
@@ -318,11 +370,11 @@ apr_status_t nx_module_input_fill_buffer_from_socket(nx_module_input_t *input)
     }
 
     len = (apr_size_t) (input->bufsize - (input->buflen + input->bufstart));
-    from = nx_module_input_data_get(input, "recv_from");
+    from = nx_module_input_data_get(input, NX_MODULE_INPUT_CONTEXT_RECV_FROM);
     if ( from == NULL )
     {
 	from = apr_pcalloc(input->pool, sizeof(apr_sockaddr_t));
-	nx_module_input_data_set(input, "recv_from", from);
+	nx_module_input_data_set(input, NX_MODULE_INPUT_CONTEXT_RECV_FROM, from);
     }
 
     rv = apr_socket_recvfrom(from, input->desc.s, 0, input->buf + input->bufstart + input->buflen, &len);
@@ -482,9 +534,9 @@ void nx_module_add_logdata_to_route(nx_module_t *module UNUSED,
 
 
 
-void nx_module_add_logdata_input(nx_module_t *module,
-				 nx_module_input_t *input,
-				 nx_logdata_t *logdata)
+boolean nx_module_add_logdata_input(nx_module_t *module,
+				    nx_module_input_t *input,
+				    nx_logdata_t *logdata)
 {
     int i, j, cnt = 0;
     nx_logdata_t *tmp = logdata;
@@ -531,7 +583,7 @@ void nx_module_add_logdata_input(nx_module_t *module,
 	{ // dropped ?
 	    nx_logdata_free(logdata);
 	    nx_expr_eval_ctx_destroy(&eval_ctx);
-	    return;
+	    return FALSE;
 	}
 	nx_expr_eval_ctx_destroy(&eval_ctx);
     }
@@ -558,7 +610,7 @@ void nx_module_add_logdata_input(nx_module_t *module,
     }
     if ( cnt == 0 )
     { // no modules to forward to. Can happen if route is incomplete
-	return;
+	return FALSE;
     }
 
     // and now add
@@ -656,6 +708,8 @@ void nx_module_add_logdata_input(nx_module_t *module,
 	(module->evt_fwd)++;
 	nx_module_unlock(module);
     }
+
+    return TRUE;
 }
 
 
@@ -1388,6 +1442,9 @@ void nx_module_shutdown_self(nx_module_t *module)
     
     nx_module_set_status(module, NX_MODULE_STATUS_UNINITIALIZED);
 
+    // cleanup in module->data list
+    nx_module_data_cleanup(module);
+
     //FIXME: free module->vars
     //FIXME: free module->stats
 
@@ -1752,6 +1809,8 @@ void *nx_module_data_get(nx_module_t *module, const char *key)
 
     ASSERT(module != NULL);
 
+    CHECKERR(apr_thread_mutex_lock(module->data_mutex));
+
     cur = module->data;
 
     while ( cur != NULL )
@@ -1764,6 +1823,7 @@ void *nx_module_data_get(nx_module_t *module, const char *key)
         cur = cur->next;
     }
 
+    CHECKERR(apr_thread_mutex_unlock(module->data_mutex));
     return ( retval );
 }
 
@@ -1884,13 +1944,14 @@ const char *nx_module_input_name_get(nx_module_input_t *input)
  * Set a data on a module_t structure
  * If a data already exists with the same key, it will be overwritten
  */
-void nx_module_data_set(nx_module_t *module, const char *key, void *data)
+void nx_module_data_set(nx_module_t *module, const char *key, void *data, void(*cleanup_fn)(void *))
 {
     nx_module_data_t *new;
     nx_module_data_t *cur;
 
     ASSERT(module != NULL);
 
+    CHECKERR(apr_thread_mutex_lock(module->data_mutex));
     cur = module->data;
 
     while ( cur != NULL )
@@ -1898,6 +1959,7 @@ void nx_module_data_set(nx_module_t *module, const char *key, void *data)
         if ( strcmp(cur->key, key) == 0 )
 	{
 	    cur->data = data;
+	    CHECKERR(apr_thread_mutex_unlock(module->data_mutex));
 	    return;
         }
         cur = cur->next;
@@ -1906,8 +1968,10 @@ void nx_module_data_set(nx_module_t *module, const char *key, void *data)
     new = apr_palloc(module->pool, sizeof(nx_module_data_t));
     new->key = apr_pstrdup(module->pool, key);
     new->data = data;
+    new->data_cleanup_fn = cleanup_fn;
     new->next = module->data;
     module->data = new;
+    CHECKERR(apr_thread_mutex_unlock(module->data_mutex));
 }
 
 
@@ -1973,6 +2037,30 @@ void nx_module_output_data_set(nx_module_output_t *output, const char *key, void
     new->data = data;
     new->next = output->data;
     output->data = new;
+}
+
+
+
+// do cleanup on nx_module_data_t.data if there is cleanup fn defined; called from module shutdown!
+void nx_module_data_cleanup(nx_module_t *module)
+{
+    ASSERT(module != NULL);
+    nx_module_data_t *cur;
+    CHECKERR(apr_thread_mutex_lock(module->data_mutex));
+
+    cur = module->data;
+
+    while ( cur != NULL )
+    {
+	if ( cur->data_cleanup_fn != NULL )
+	{
+	    cur->data_cleanup_fn(cur->data);
+	    cur->data = NULL;
+	}
+	cur = cur->next;
+    }
+
+    CHECKERR(apr_thread_mutex_unlock(module->data_mutex));
 }
 
 
@@ -2693,4 +2781,32 @@ void nx_module_pollset_poll(nx_module_t *module, boolean readd)
     }
 
     return;
+}
+
+/**
+ * Process unprocessed buffers / destroys stream contexts
+ *
+ * @param input
+ * @return
+ */
+void nx_module_input_flush(nx_module_input_t *input)
+{
+    if ( (input == NULL) || (input->inputfunc == NULL) )
+    {
+	return;
+    }
+
+    ASSERT(input->module != NULL);
+
+    nx_logdata_t *record;
+
+    // TODO: is it not needed any longer ????
+    // we need to flush xm_multiline and other extension's buffers to avoid loosing data
+    if ( (input != NULL) && (input->inputfunc != NULL) && (input->inputfunc->flush != NULL) )
+    {
+	while ( (record = input->inputfunc->flush(input, input->inputfunc->data)) != NULL )
+	{
+	    nx_module_add_logdata_input(input->module, input, record);
+	}
+    }
 }

@@ -54,6 +54,11 @@ SockBufSize:: This optional directive sets the socket buffer size
   help. On Windows systems the default socket buffer size is extremely
   low, and using this option is highly recommended.
 
+[[im_udp_config_recvmmsg]]
+UseRecvmmsg:: This boolean directive specifies that the `recvmmsg()` system
+  call should be used, if available, to receive multiple messages per
+  call to improve performance. The default is TRUE.
+
 include::../../fields-im_udp.adoc[]
 
 [[im_udp_config_examples]]

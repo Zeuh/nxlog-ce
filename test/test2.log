@@ -1,0 +1,32 @@
+<14>Dec 27 2016 18:40:26 mainhost kernel: EXT4-fs (sda1): mounted filesystem with ordered data mode. Opts: (null)
+<38>Jan 10 2017 18:40:27 mainhost sshd[547]: Server listening on 0.0.0.0 port 22.
+<38>Jan 10 2017 18:40:27 mainhost sshd[547]: Server listening on :: port 22.
+<29>Jan 10 2017 18:40:27 mainhost ntpd[523]: ntpd 4.2.8p10@1.3728-o Sat Sep 23 19:02:38 UTC 2017 (1): Starting
+<27>Jan 10 2017 18:40:27 mainhost ntpd[539]: bind(21) AF_INET6 fe80::5054:ff:fef5:eff9%2#123 flags 0x11 failed: Cannot assign requested address
+<27>Jan 10 2017 18:40:27 mainhost ntpd[539]: unable to create socket on eth0 (5) for fe80::5054:ff:fef5:eff9%2#123
+<86>Jan 10 2017 19:17:01 devel-server CRON[1936]: pam_unix(cron:session): session opened for user root by (uid=0)
+<78>Jan 10 2017 19:17:01 devel-server CRON[1937]: (root) CMD (   cd / && run-parts --report /etc/cron.hourly)
+<86>Jan 10 2017 19:17:01 devel-server CRON[1936]: pam_unix(cron:session): session closed for user root
+<38>Jan 10 2017 19:30:28 debian sshd[808]: Accepted publickey for root from 10.0.0.1 port 55154 ssh2: RSA SHA256:XmQVwIT8T3Z+1ir3V4LgIgTDTqzTCaHTV8vEFb2zcBw
+<86>Jan 10 2017 19:30:28 debian sshd[808]: pam_unix(sshd:session): session opened for user root by (uid=0)
+<30>Jan 10 2017 19:30:28 debian systemd[1]: Created slice User Slice of root.
+<30>Jan 10 2017 19:30:28 debian systemd[1]: Starting User Manager for UID 0...
+<30>Jan 10 2017 19:30:28 debian systemd-logind[433]: New session 1 of user root.
+<30>Jan 10 2017 19:30:28 debian systemd[1]: Started Session 1 of user root.
+<38>Jan 10 2017 19:31:01 debian sshd[808]: Received disconnect from 10.0.0.1 port 55154:11: disconnected by user
+<38>Jan 10 2017 19:31:01 debian sshd[808]: Disconnected from 10.0.0.1 port 55154
+<86>Jan 10 2017 19:31:01 debian sshd[808]: pam_unix(sshd:session): session closed for user root
+<135>Jan 10 2017 20:10:33 logserve logwatcher[601]: Logging application bound to port
+<134>Jan 10 2017 20:10:34 logserve logwatcher[601]: Logging application started and ready
+<27>Jan 10 2017 21:37:05 logserve systemd[1]: systemd-logind.service: Watchdog timeout (limit 3min)!
+<29>Jan 10 2017 21:37:05 logserve systemd[1]: systemd-logind.service: Killing process 433 (systemd-logind) with signal SIGABRT.
+<28>Jan 10 2017 21:37:05 logserve systemd[1]: systemd-logind.service: Main process exited
+<29>Jan 10 2017 21:37:05 logserve systemd[1]: systemd-logind.service: Unit entered failed state.
+<28>Jan 10 2017 21:37:05 logserve systemd[1]: systemd-logind.service: Failed with result 'watchdog'.
+<129>Jan 10 2017 21:38:00 logserve logwatcher[601]: Logging application failed
+<28>Jan 10 2017 21:40:38 nxubuntu atopacctd[467]: reactivate process accounting
+<27>Jan 10 2017 21:40:38 nxubuntu atopacctd[467]: Retrying to switch on process accounting
+<27>Jan 10 2017 21:40:38 nxubuntu atopacctd[467]: (see ATOP README about kernel bug 190271)
+<38>Feb 2 2017 00:17:35 debian sshd[808]: Failed password for invalid user john from 10.3.0.1 port 55584 ssh2
+<85>Feb 3 2017 10:18:29 debian sshd[808]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.0.0.2  user=user
+<38>Feb 3 2017 10:18:31 debian sshd[3630]: Failed password for user from 10.0.0.2 port 60956 ssh2

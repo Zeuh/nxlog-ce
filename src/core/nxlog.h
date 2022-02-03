@@ -8,6 +8,10 @@
 #ifndef __NXLOG_H
 #define __NXLOG_H
 
+#ifdef WIN32
+#  include <ws2tcpip.h>
+#endif
+
 #include <apr_poll.h>
 #include <apr_thread_cond.h>
 #include <apr_thread_proc.h>

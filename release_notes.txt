@@ -1,0 +1,10 @@
+NXLog Community Edition 3.0 Release Notes
+
+pm_filter has been removed
+Linux packages now ship with systemd units instead of init scripts 
+
+Please make sure you
+1. run a backup and
+2. test your configuration
+before updating to NXLog-CE 3.0
+

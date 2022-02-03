@@ -1,3 +1,20 @@
+* 2021-12-13 3.0.2272
+   [2985] fixed an error in om_file leading to a potential DoS reported in CVE-2020-35488
+   [3503] fixed an error in exec_async causing a file handle leak on Windows
+   [2655] updated Linux packages to use systemd units
+   [2653] fixed build issues on recent opensuse versions
+   [2267] removed obsoleted pm_filter module
+   [2278] added im_pipe module
+   [3343] added support for quoted literal file names in the configuration
+   [2769] updated xm_kvp to match NXLog Enterprise version 5's implementation
+   [2270] added xm_grok module
+   [2277] added im_systemd module
+   [2271] updated im_tcp and om_tcp
+   [2272] updated im_udp and om_udp
+   [2269] added Perl language integration modules
+   [2639] removed 256 source limitation from im_msvistalog
+   [2268] added python language integration modules
+   [2639] added Raijin output module - om_raijin
 * 2021-01-06 2.11.2190
   An error causing systemctl stop to leave nxlog running has been fixed
   Build  error on initial build without documentation has been fixed

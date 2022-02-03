@@ -16,6 +16,8 @@ typedef struct nx_im_udp_conf_t
     apr_port_t		port;
     nx_module_input_func_decl_t *inputfunc;
     int			sockbufsize;
+    int			max_messages;
+    boolean		use_recvmmsg;
 } nx_im_udp_conf_t;
 
 

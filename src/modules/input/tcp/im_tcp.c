@@ -154,7 +154,7 @@ static void im_tcp_accept(nx_module_t *module)
 	    CHECKERR_MSG(apr_socket_data_set(sock, input, "input", NULL),
 			 "couldn't set data on socket");
 	    NX_DLIST_INSERT_TAIL(imconf->connections, input, link);
-	    nx_module_input_data_set(input, "recv_from_str", ipstr);
+	    nx_module_input_data_set(input, NX_MODULE_INPUT_CONTEXT_RECV_FROM_STR, ipstr);
 
 	    nx_module_pollset_add_socket(module, input->desc.s, APR_POLLIN | APR_POLLHUP);
 	}
@@ -211,12 +211,6 @@ static void im_tcp_read(nx_module_t *module, nx_event_t *event)
 
     log_debug("im_tcp_read");
 
-    if ( nx_module_get_status(module) != NX_MODULE_STATUS_RUNNING )
-    {
-	log_debug("module %s not running, not reading any more data", module->name);
-	return;
-    }
-
     imconf = (nx_im_tcp_conf_t *) module->config;
     sock = (apr_socket_t *) event->data;
 
@@ -227,7 +221,14 @@ static void im_tcp_read(nx_module_t *module, nx_event_t *event)
 	im_tcp_accept(module);
 	return;
     }
-    
+
+    if ( nx_module_get_status(module) != NX_MODULE_STATUS_RUNNING )
+    {
+	nx_module_pollset_remove_socket(module, sock);
+	nx_module_remove_events_by_data(module, sock);
+	return;
+    }
+
     //else we have data from a client connection
     CHECKERR_MSG(apr_socket_data_get((void **) &input, "input", sock),
 		 "couldn't get input data from socket");
@@ -257,18 +258,21 @@ static void im_tcp_read(nx_module_t *module, nx_event_t *event)
 	}
     }
 
+    //log_debug("im_tcp_read bufstart %d buflen %d", input->bufstart, input->buflen);
+    //log_dump("im_tcp_read fill", input->buf + input->bufstart, input->buflen);
     try
     {
 	while ( (logdata = input->inputfunc->func(input, input->inputfunc->data)) != NULL )
 	{
 	    //log_debug("read %d bytes:  [%s]", (int) logdata->datalen, logdata->data);
-	    ipstr = nx_module_input_data_get(input, "recv_from_str");
+	    ipstr = nx_module_input_data_get(input, NX_MODULE_INPUT_CONTEXT_RECV_FROM_STR);
 	    nx_logdata_set_string(logdata, "MessageSourceAddress", ipstr);
 	    nx_module_add_logdata_input(module, input, logdata);
 	}
     }
     catch(e)
     {
+	//log_dump("im_tcp_read", input->buf, input->buflen);
 	im_tcp_free_input(input);
 	rethrow_msg(e, "Module %s couldn't read the input", input->module->name);
     }
@@ -411,8 +415,24 @@ static void im_tcp_stop(nx_module_t *module)
 
 static void im_tcp_resume(nx_module_t *module)
 {
+    nx_module_input_t *input;
+    nx_im_tcp_conf_t *imconf;
+
+    ASSERT(module != NULL);
+    ASSERT(module->config != NULL);
+    imconf = ((nx_im_tcp_conf_t *) module->config);
+
     if ( nx_module_get_status(module) != NX_MODULE_STATUS_STOPPED )
     {
+	if ( imconf->connections != NULL )
+	{
+	    for ( input = NX_DLIST_FIRST(imconf->connections);
+	          input != NULL;
+	          input = NX_DLIST_NEXT(input, link) )
+	    {
+	        nx_module_pollset_add_socket(module, input->desc.s, APR_POLLIN | APR_POLLHUP);
+            }
+	}
 	nx_module_pollset_poll(module, TRUE);
     }
 }
@@ -440,7 +460,8 @@ static void im_tcp_event(nx_module_t *module, nx_event_t *event)
 	    nx_module_add_poll_event(module);
 	    break;
 	case NX_EVENT_POLL:
-	    if ( nx_module_get_status(module) == NX_MODULE_STATUS_RUNNING )
+	    if ( (nx_module_get_status(module) == NX_MODULE_STATUS_RUNNING) ||
+		 (nx_module_get_status(module) == NX_MODULE_STATUS_PAUSED) )
 	    {
 		nx_module_pollset_poll(module, TRUE);
 	    }

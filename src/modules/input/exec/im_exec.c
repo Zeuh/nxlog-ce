@@ -212,7 +212,7 @@ static void im_exec_config(nx_module_t *module)
 	    {
 		nx_conf_error(curr, "too many arguments");
 	    }
-	    imconf->cmd = apr_pstrdup(module->pool, curr->args);
+	    imconf->cmd = nx_cfg_unquote_string(curr, module->pool);
 	    imconf->argv[argc] = imconf->cmd;
 	    argc++;
 	}

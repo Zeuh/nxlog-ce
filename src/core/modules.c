@@ -164,6 +164,8 @@ nx_module_t *nx_module_new(nx_module_type_t type, const char *name, apr_size_t b
 
     CHECKERR(apr_thread_mutex_create(&(module->mutex), APR_THREAD_MUTEX_UNNESTED,
 				     module->pool));
+    CHECKERR(apr_thread_mutex_create(&(module->data_mutex), APR_THREAD_MUTEX_UNNESTED,
+				     module->pool));
 
     module->routes = apr_array_make(module->pool, 5, sizeof(nx_route_t *));
     module->priority = 99; // modules with no routes will have this

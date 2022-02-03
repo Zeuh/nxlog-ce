@@ -11,7 +11,8 @@ libnx_la_SOURCES	= cfgfile.h config_cache.c config_cache.h confparser.c \
       readerfuncs.c writerfuncs.c exception.c exception.h cexcept.h context.c context.h \
       expr-grammar.y expr-tokens.l expr.c expr.h expr-parser.c expr-parser.h \
       expr-core-funcproc.c expr-core-funcproc.h expr-core-funcproc-cb.c schedule.c schedule.h \
-      statvar.h statvar.c backtrace.c backtrace.h alloc.c alloc.h atomic.h strptime.c
+      statvar.h statvar.c backtrace.c backtrace.h alloc.c alloc.h atomic.h strptime.c \
+      inet_pton.c inet_pton.h fileperms.c fileperms.h filepath.c filepath.h
 libnx_la_LIBADD		= $(PCRE_LIBS)
 libnx_la_CFLAGS		= $(PCRE_CFLAGS)
 libnxssl_la_SOURCES	= ssl.c ssl.h

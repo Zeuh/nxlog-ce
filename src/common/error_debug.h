@@ -109,4 +109,21 @@ void nx_assertion_failed(nx_logmodule_t	logmodule,
         }                                                                        \
     })
 
+#ifdef BUILD_TRIAL
+#include <apr_time.h>
+
+#define TRIAL_CHECK() \
+    { \
+        if ( apr_time_now() > BUILDTIME * APR_USEC_PER_SEC + (BUILD_TRIAL * 24 * 60 * 60 * APR_USEC_PER_SEC) ) \
+        { \
+	    log_error("This NXLog version has expired."); \
+	    _nx_error_dialog("This NXLog version has expired"); \
+	    exit(1); \
+        } \
+    }
+
+#else //BUILD_TRIAL not defined
+#define TRIAL_CHECK()
+#endif
+
 #endif	/* __NX_ERROR_DEBUG_H */

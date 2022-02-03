@@ -1,4 +1,4 @@
-FROM centos:7
+FROM rockylinux/rockylinux:8.5
 MAINTAINER NXLog Ltd <operations@nxlog.org>
 
 ENV NXLOG_VERSION=nxlog-ce-version
@@ -17,11 +17,10 @@ USER root
 WORKDIR /opt
 
 # Add nxlog package
-#ADD https://nxlog.co/system/files/products/files/348/nxlog-ce-${NXLOG_VERSION}-1_rhel7.x86_64.rpm /opt/
 ADD nxlog-ce-*.rpm /opt/
 
 # system update
-RUN yum update -y
+RUN yum update -y && yum install -y epel-release
 
 # install nxlog and available dependencies
 RUN yum install -y nxlog-*.rpm
@@ -34,4 +33,4 @@ rm -f /opt/nxlog-*.rpm
 # Start nxlog
 USER nxlog
 ENTRYPOINT [ "/usr/bin/nxlog", "-f" ]
-CMD [ "-c", "/etc/nxlog.conf" ]
+CMD [ "-c", "/etc/nxlog/nxlog.conf" ]

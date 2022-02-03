@@ -14,6 +14,7 @@ use Time::HiRes qw(usleep);
 use Carp;
 use Data::Dumper;
 use Cwd;
+use File::Path qw(remove_tree);
 
 
 END
@@ -453,6 +454,34 @@ sub write_line
 
 
 
+sub set_envvar
+{
+    my ( $param ) = @_;
+
+    my ( $var, $value ) = split(/=/, $param, 2);
+
+    $var =~ s/^\s+|\s+$//;
+    $value =~ s/\$\{?(\w+)\}?/$ENV{$1}/g;
+
+    $ENV{$var} = $value;
+}
+
+
+
+sub unset_envvar
+{
+    my ( $param ) = @_;
+
+    $param =~ s/^\s+|\s+$//;
+
+    if ( exists($ENV{$param}) )
+    {
+	delete $ENV{$param};
+    }
+}
+
+
+
 sub compare_file
 {
     my ( $param, $sizeonly ) = @_;
@@ -584,6 +613,10 @@ sub exec_command
 	    unlink($param) || test_failed("couldn't remove $param: $!");
 	}
     }
+    elsif ( $cmd eq "REMOVETREE" )
+    {
+	remove_tree($param);
+    }
     elsif ( $cmd eq "TRUNCATE" )
     {
 	if ( ! -f $param )
@@ -610,6 +643,12 @@ sub exec_command
     {
 	print "press enter to proceed\n";
 	my $line = <STDIN>;
+    }
+    elsif ( $cmd eq "SETENVVAR" ) {
+	set_envvar($param);
+    }
+    elsif ( $cmd eq "UNSETENVVAR" ) {
+	unset_envvar($param);
     }
     elsif ( $cmd eq "EXIT" )
     {

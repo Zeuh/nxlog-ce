@@ -8,19 +8,20 @@
 #include "../../../common/error_debug.h"
 #include "../../../common/exception.h"
 #include "kvp.h"
+#include "apr_lib.h"
 
 #define NX_LOGMODULE NX_LOGMODULE_MODULE
 
 typedef enum nx_kvp_state_t
 {
-    NX_KVP_STATE_KEY_START = 1,
-    NX_KVP_STATE_KEY, ///< inside key
-    NX_KVP_STATE_KEY_ESCAPE, ///< escape sequence inside key
-    NX_KVP_STATE_KV_DELIMITER,
-    NX_KVP_STATE_VALUE_START, ///< before value
-    NX_KVP_STATE_VALUE, ///< inside value
-    NX_KVP_STATE_VALUE_ESCAPE, ///< escape sequence inside value
-    NX_KVP_STATE_KVP_DELIMITER,
+    NX_KVP_STATE_KEY_START      = 1,
+    NX_KVP_STATE_KEY            = 2, ///< inside key
+    NX_KVP_STATE_KEY_ESCAPE     = 3, ///< escape sequence inside key
+    NX_KVP_STATE_KV_DELIMITER   = 4,
+    NX_KVP_STATE_VALUE_START    = 5, ///< before value
+    NX_KVP_STATE_VALUE          = 6, ///< inside value
+    NX_KVP_STATE_VALUE_ESCAPE   = 7, ///< escape sequence inside value
+    NX_KVP_STATE_KVP_DELIMITER  = 8,
 } nx_kvp_state_t;
 
 
@@ -34,70 +35,7 @@ void nx_kvp_ctx_init(nx_kvp_ctx_t *ctx)
     ctx->kvdelimiter = '\0';
     ctx->kvpdelimiter = '\0';
     ctx->escapechar = '\0';
-//    ctx->quote_method = NX_KVP_QUOTE_METHOD_AUTO;
-}
-
-
-
-char nx_kvp_get_config_char(const char *str)
-{
-    char retval = '\0';
-    size_t len;
-
-    ASSERT(str != NULL);
-
-    len = strlen(str);
-    switch ( len )
-    {
-	case 3:
-	    if ( (str[0] == '"') && (str[2] == '"') )
-	    {
-		retval = str[1];
-	    }
-	    else if ( (str[0] == '\'') && (str[2] == '\'') )
-	    {
-		retval = str[1];
-	    }
-	    break;
-	case 2:
-	    if ( str[0] == '\\' )
-	    {
-		switch ( str[1] )
-		{
-		    case 'a': //audible alert (bell)
-			retval = '\a';
-			break;
-		    case 'b': // backspace
-			retval = '\b';
-			break;
-		    case 't': // horizontal tab
-			retval = '\t';
-			break;
-		    case 'n': // newline
-			retval = '\n';
-			break;
-		    case 'v': // vertical tab
-			retval = '\v';
-			break;
-		    case 'f': // formfeed
-			retval = '\f';
-			break;
-		    case 'r': // carriage return
-			retval = '\r';
-			break;
-		    default:
-			break;
-		}
-	    }
-	    break;
-	case 1:
-	    retval = str[0];
-	    break;
-	default:
-	    break;
-    }
-
-    return ( retval );
+    ctx->detectnumericvalues = TRUE;
 }
 
 
@@ -106,12 +44,15 @@ static void add_logdata_field(nx_logdata_t *logdata,
 			      char *key,
 			      int keylen,
 			      boolean keyquoted,
-			      nx_string_t *strval)
+			      nx_string_t **strval,
+			      boolean detectnumericvalues,
+			      const char *prefix)
 {
-    nx_value_t *value;
+    nx_value_t *value = NULL;
 
     ASSERT(key != NULL);
     ASSERT(strval != NULL);
+    ASSERT(*strval != NULL);
 
     if ( keyquoted == FALSE )
     { // trim trailing space from the key if it was unquoted
@@ -120,12 +61,61 @@ static void add_logdata_field(nx_logdata_t *logdata,
 	    keylen--;
 	}
     }
-    
+
     key[keylen] = '\0';
 //    log_info("add kvp: %s=%s", key, strval->buf);
-    value = nx_value_new(NX_VALUE_TYPE_STRING);
-    value->string = strval;
-    nx_logdata_set_field_value(logdata, key, value);
+
+    // detect type and add field-value if configured
+    if ( detectnumericvalues && ((*strval)->len > 0) )
+    {
+	char *end;
+	apr_int64_t num;
+
+	num = apr_strtoi64((*strval)->buf, &end, 0);
+
+	// no integer overflow and nothing after digits
+	if ( (errno == 0) && (end == NULL || *end == '\0') )
+	{
+	    value = nx_value_new(NX_VALUE_TYPE_INTEGER);
+	    value->integer = num;
+
+	    // +fixing a memory leak:
+	    nx_string_free(*strval);
+	}
+
+	// TODO: here should be float numbers detection once #711 is implemented
+    }
+
+    if ( value == NULL )
+    {
+	value = nx_value_new(NX_VALUE_TYPE_STRING);
+	value->string = *strval;
+	if ( value->string->len == 0 )
+	{
+	    // set to undef if we have zero length string
+	    nx_value_kill(value);
+	}
+    }
+    
+    // taking ownership from caller by NULLifying strval parameter
+    *strval = NULL;
+
+    size_t tmp_len = 1;
+    char *key_to_use = key;
+
+    if ( prefix != NULL )
+    {
+	tmp_len = strlen(prefix) + strlen(key) + 1;
+    }
+
+    char tmp_str[tmp_len];
+    if ( prefix != NULL )
+    {
+	apr_snprintf(tmp_str, tmp_len,"%s%s", prefix, key);
+	key_to_use = tmp_str;
+    }
+
+    nx_logdata_set_field_value(logdata, key_to_use, value);
 }
 
 
@@ -189,10 +179,164 @@ static void unescape_value(nx_kvp_ctx_t *ctx,
 #define IS_KVDELIMITERCHAR(c) ( (c == ':') || (c == '=') )
 #define IS_KVPDELIMITERCHAR(c) ( (c == ',') || (c == ';') || (c == ' ') )
 
+static boolean next_key_search(nx_kvp_ctx_t *ctx,
+                            const char *src,
+                            size_t len, size_t pos)
+{
+    nx_kvp_state_t state = NX_KVP_STATE_KVP_DELIMITER;
+    boolean got_keyquote = FALSE;
+    char ch = '\0';
+    char kvdelimiter = ctx->kvdelimiter;
+    char kvpdelimiter = ctx->kvpdelimiter;
+    char keyquotechar = ctx->keyquotechar;
+    char valquotechar = ctx->valquotechar;
+    char escapechar = (ctx->escapechar == '\0') ? '\\' : ctx->escapechar; //default escape char
+
+//    log_info(">next_key_search>> [pos %d | len %d ]: '%s' ", pos, len, (src + pos));
+
+    ++pos;
+
+    for ( ; pos < len; ++pos )
+    {
+        ch = src[pos];
+
+//        log_info(">>> [%c] state [%d]: '%s' ", ch, state, (src + pos));
+
+        switch ( state )
+        {
+            case NX_KVP_STATE_KVP_DELIMITER:
+                if ( (kvpdelimiter == '\0') &&
+                     IS_KVPDELIMITERCHAR(ch) )
+                {
+                    kvpdelimiter = ch;
+                    state = NX_KVP_STATE_KEY_START;
+                }
+                else if ( ch == kvpdelimiter )
+                {
+                    state = NX_KVP_STATE_KEY_START;
+                }
+                // this else-if must be after auto-detection
+                else if ( apr_isspace(ch) != 0 )
+                {
+                    continue;
+                }
+                else
+                {
+                    return FALSE;
+                }
+                break;
+
+            case NX_KVP_STATE_KEY_START:
+                got_keyquote = FALSE;
+
+                if ( apr_isspace(ch) != 0 )
+                {
+                    continue;
+                }
+                else if ( (keyquotechar == '\0') &&
+                          IS_QUOTECHAR(ch) )
+                { // auto-detected quotechar
+                    got_keyquote = TRUE;
+                    keyquotechar = ch;
+                    state = NX_KVP_STATE_KEY;
+                }
+                else if ( ch == keyquotechar )
+                {
+                    got_keyquote = TRUE;
+                    state = NX_KVP_STATE_KEY;
+                }
+                else if ( ch == escapechar )     // No need to process escape char
+                {
+                    pos++; // just skip next char
+                    continue;
+                }
+                else if (ch == kvpdelimiter) // Double delimiter, no value for kvp, skip
+                {
+                    // this "if" is kept only to make the code clearer
+                    continue;
+                }
+                else
+                { // first character of unquoted key
+                    --pos; //handle in NX_KVP_STATE_KEY
+                    state = NX_KVP_STATE_KEY;
+                }
+
+                break;
+
+            case NX_KVP_STATE_KEY:
+                if ( ch == keyquotechar )
+                {
+                    if ( got_keyquote == TRUE )
+                    {
+                        state = NX_KVP_STATE_KV_DELIMITER;
+                    }
+                    else
+                    {
+                        return FALSE;
+                    }
+                }
+                else if ( ch == valquotechar )
+                {
+                    return FALSE;
+                }
+                else if ( (kvdelimiter == '\0') &&
+                          IS_KVDELIMITERCHAR(ch) )
+                {
+                    return TRUE;
+                }
+                else if ( ch == kvdelimiter )
+                {
+                    return TRUE;
+                }
+                else if ( ch == escapechar ) //no need to process escape sequence
+                {
+                    pos++; //just skip the next character
+                    continue;
+                }
+
+                break;
+
+            case NX_KVP_STATE_KV_DELIMITER:
+                if ( (kvdelimiter == '\0') &&
+                     IS_KVDELIMITERCHAR(ch) )
+                {
+                    return TRUE;
+                }
+                else if ( ch == kvdelimiter )
+                {
+                    return TRUE;
+                }
+                else if ( apr_isspace(ch) != 0 )
+                {
+                    continue;
+                }
+                else
+                {
+                    return FALSE;
+                }
+                break;
+
+            default:
+                break;
+        }
+    }
+
+    switch ( state )
+    {
+        // quote was the last character and/or trailing spaces were trimmed
+        case NX_KVP_STATE_KVP_DELIMITER:
+            return TRUE;
+        default:
+            return FALSE;
+    }
+
+    return FALSE;
+}
+
 static void parse_kvp(nx_logdata_t *logdata,
 		      nx_kvp_ctx_t *ctx,
 		      const char *src,
-		      size_t len)
+		      size_t len, const char *prefix)
 {
     nx_string_t *valuestr = NULL;
     nx_exception_t e;
@@ -203,13 +347,13 @@ static void parse_kvp(nx_logdata_t *logdata,
 
     try
     {
-	int pos = 0;
+	size_t pos = 0;
 	boolean got_valquote = FALSE;
 
-	for ( pos = 0; pos < (int) len; pos++ )
+	for ( pos = 0; pos < len; pos++ )
 	{
 //	    log_info("parse [%c] state: %d", src[pos], state);
-	    
+
 	    switch ( state )
 	    {
 		case NX_KVP_STATE_KEY:
@@ -263,12 +407,12 @@ static void parse_kvp(nx_logdata_t *logdata,
 		    ASSERT(valuestr == NULL);
 		    valuestr = nx_string_new();
 
-		    if ( (ctx->valquotechar == '\0') && 
+		    if ( (ctx->valquotechar == '\0') &&
 			 IS_QUOTECHAR(src[pos]) )
 		    { // auto-detected quotechar
 			ctx->valquotechar = src[pos];
 			got_valquote = TRUE;
-		    }		    
+		    }
 		    else if ( src[pos] == ctx->valquotechar )
 		    {
 			got_valquote = TRUE;
@@ -281,11 +425,17 @@ static void parse_kvp(nx_logdata_t *logdata,
 		    break;
 
 		case NX_KVP_STATE_VALUE:
-		    if ( src[pos] == ctx->valquotechar )
+                    if ( src[pos] == ctx->valquotechar )
 		    {
 			state = NX_KVP_STATE_KVP_DELIMITER;
 			if ( got_valquote == TRUE )
 			{
+                            if ( next_key_search(ctx, src, len, pos) == FALSE )
+                            {
+                                nx_string_append_throw(valuestr, src + pos, 1);
+                                state = NX_KVP_STATE_VALUE;
+                                continue;
+                            }
 			}
 			else
 			{
@@ -301,14 +451,14 @@ static void parse_kvp(nx_logdata_t *logdata,
 		    {
 			ctx->kvpdelimiter = src[pos];
 			// add field-value
-			add_logdata_field(logdata, keyname, keylen, got_keyquote, valuestr);
+			add_logdata_field(logdata, keyname, keylen, got_keyquote, &valuestr, ctx->detectnumericvalues, prefix);
 			valuestr = NULL;
 			state = NX_KVP_STATE_KEY_START;
 		    }
 		    else if ( (src[pos] == ctx->kvpdelimiter) && (got_valquote == FALSE) )
 		    {
 			// add field-value
-			add_logdata_field(logdata, keyname, keylen, got_keyquote, valuestr);
+			add_logdata_field(logdata, keyname, keylen, got_keyquote, &valuestr, ctx->detectnumericvalues, prefix);
 			valuestr = NULL;
 			state = NX_KVP_STATE_KEY_START;
 		    }
@@ -328,7 +478,7 @@ static void parse_kvp(nx_logdata_t *logdata,
 		    break;
 
 		case NX_KVP_STATE_KV_DELIMITER:
-		    if ( src[pos] == ' ' ) 
+		    if ( src[pos] == ' ' )
 		    { // skip space
 			break;
 		    }
@@ -344,24 +494,24 @@ static void parse_kvp(nx_logdata_t *logdata,
 			state = NX_KVP_STATE_VALUE_START;
 		    }
 		    break;
-		    
+
 		case NX_KVP_STATE_KVP_DELIMITER:
 		    if ( (ctx->kvpdelimiter == '\0') &&
 			 IS_KVPDELIMITERCHAR(src[pos]) )
 		    {
 			ctx->kvpdelimiter = src[pos];
 			state = NX_KVP_STATE_KEY_START;
-			add_logdata_field(logdata, keyname, keylen, got_keyquote, valuestr);
+			add_logdata_field(logdata, keyname, keylen, got_keyquote, &valuestr, ctx->detectnumericvalues, prefix);
 			valuestr = NULL;
 		    }
 		    else if ( src[pos] == ctx->kvpdelimiter )
 		    {
 			state = NX_KVP_STATE_KEY_START;
-			add_logdata_field(logdata, keyname, keylen, got_keyquote, valuestr);
+			add_logdata_field(logdata, keyname, keylen, got_keyquote, &valuestr, ctx->detectnumericvalues, prefix);
 			valuestr = NULL;
 		    }
 		    break;
-		    
+
 		case NX_KVP_STATE_KEY_START:
 		    keylen = 0;
 		    got_keyquote = FALSE;
@@ -369,7 +519,7 @@ static void parse_kvp(nx_logdata_t *logdata,
 		    { // skip space
 			break;
 		    }
-		    else if ( (ctx->keyquotechar == '\0') && 
+		    else if ( (ctx->keyquotechar == '\0') &&
 			      IS_QUOTECHAR(src[pos]) )
 		    { // auto-detected quotechar
 			ctx->keyquotechar = src[pos];
@@ -390,12 +540,8 @@ static void parse_kvp(nx_logdata_t *logdata,
 		    }
 		    else
 		    { // first character of unquoted key
+                        --pos; //handle in NX_KVP_STATE_KEY
 			state = NX_KVP_STATE_KEY;
-			if ( keylen < (int) sizeof(keyname) - 1 )
-			{
-			    keyname[keylen] = src[pos];
-			    keylen++;
-			}
 		    }
 		    break;
 		case NX_KVP_STATE_KEY_ESCAPE:
@@ -437,9 +583,16 @@ static void parse_kvp(nx_logdata_t *logdata,
 
     switch ( state )
     {
+	case NX_KVP_STATE_VALUE_START:
+	    if ( valuestr == NULL )
+	    {
+		valuestr = nx_string_new();
+		ASSERT(valuestr != NULL);
+	    }
+	    // fallthrough
 	case NX_KVP_STATE_VALUE:
 	case NX_KVP_STATE_KVP_DELIMITER:
-	    add_logdata_field(logdata, keyname, keylen, got_keyquote, valuestr);
+	    add_logdata_field(logdata, keyname, keylen, got_keyquote, &valuestr, ctx->detectnumericvalues, prefix);
 	    break;
 	case NX_KVP_STATE_KEY_START:
 	    ASSERT(valuestr == NULL);
@@ -447,7 +600,6 @@ static void parse_kvp(nx_logdata_t *logdata,
 	case NX_KVP_STATE_KV_DELIMITER:
 	case NX_KVP_STATE_KEY:
 	case NX_KVP_STATE_KEY_ESCAPE:
-	case NX_KVP_STATE_VALUE_START:
 	case NX_KVP_STATE_VALUE_ESCAPE:
 	    if ( valuestr != NULL )
 	    {
@@ -458,6 +610,7 @@ static void parse_kvp(nx_logdata_t *logdata,
 	default:
 	    nx_panic("invalid state %d", state);
     }
+
 }
 
 
@@ -465,18 +618,19 @@ static void parse_kvp(nx_logdata_t *logdata,
 void nx_kvp_parse(nx_logdata_t *logdata,
 		  nx_kvp_ctx_t *ctx,
 		  const char *src,
-		  size_t volatile len)
+		  size_t volatile srclen,
+		  const char *prefix)
 {
     ASSERT(ctx != NULL);
     ASSERT(logdata != NULL);
     ASSERT(src != NULL);
 
-    if ( len == 0 )
+    if ( srclen == 0 )
     {
-	len = strlen(src);
+	srclen = strlen(src);
     }
 
-    parse_kvp(logdata, ctx, src, len);
+    parse_kvp(logdata, ctx, src, srclen, prefix);
 }
 
 
@@ -536,14 +690,16 @@ static void escape_value(nx_string_t *str, nx_kvp_ctx_t *ctx)
 		str->buf[str->len] = '\0';
 		i++;
 	    }
-	    else if ( str->buf[i] == ' ' )
-	    {
-		needquote = TRUE;
-	    }
-	    else if ( (str->buf[i] == ctx->kvpdelimiter) )
-	    {
-		needquote = TRUE;
-	    }
+            else if ( (str->buf[i] == ' ') &&
+                      (ctx->quote_method == NX_KVP_QUOTE_METHOD_DELIMITER) )
+            {
+                needquote = TRUE;
+            }
+            else if ( (str->buf[i] == ctx->kvpdelimiter) &&
+                      (ctx->quote_method == NX_KVP_QUOTE_METHOD_DELIMITER) )
+            {
+                needquote = TRUE;
+            }
 	    else if (ctx->escape_control == TRUE )
 	    {
 		if ( str->buf[i] == '\n' )
@@ -601,7 +757,11 @@ static void escape_value(nx_string_t *str, nx_kvp_ctx_t *ctx)
 	    }
 	}
     }
-    if ( needquote == TRUE )
+    if ( ctx->quote_method == NX_KVP_QUOTE_METHOD_NONE )
+    {
+    }
+    else if ( (needquote == TRUE) ||
+              (ctx->quote_method == NX_KVP_QUOTE_METHOD_ALL) )
     {
         nx_string_prepend_throw(str, &quotechar, 1);
         nx_string_append_throw(str, &quotechar, 1);
@@ -647,7 +807,10 @@ nx_string_t *nx_logdata_to_kvp(nx_kvp_ctx_t *ctx, nx_logdata_t *logdata)
 
 	    if ( (field->key[0] == '.') || (field->key[0] == '_') )
 	    {
-		continue;
+		if ( ctx->include_hidden_fields == FALSE )
+		{
+		    continue;
+		}
 	    }
 
 	    nx_string_append_throw(retval, field->key, -1);

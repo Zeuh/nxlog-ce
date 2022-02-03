@@ -42,6 +42,13 @@ include::../see_modules_by_pkg.adoc[]
 The _xm_kvp_ module accepts the following directives in addition to the
 <<config_module_common,common module directives>>.
 
+[[xm_kvp_config_detectnumericvalues]]
+DetectNumericValues:: If this optional boolean directive is set to TRUE,
+the <<xm_kvp_proc_parse_kvp,parse_kvp()>> procedure will try to
+parse numeric values as integers first. The default is TRUE (numeric
+values will be parsed as integers and unquoted in the output). Note that
+floating-point numbers will not be handled.
+
 [[xm_kvp_config_escapechar]]
 EscapeChar:: This optional directive takes a single character (see
   <<{module}_config_char,below>>) as argument. It specifies the
@@ -62,6 +69,14 @@ EscapeControl:: If this optional boolean directive is set to TRUE,
   necessary in order to support single-line KVP field lists containing
   line-breaks.
 
+[[xm_kvp_config_includehiddenfields]]
+IncludeHiddenFields:: This boolean directive specifies that the
+<<xm_kvp_func_to_kvp,to_kvp()>> function or the
+ <<xm_kvp_proc_to_kvp,to_kvp()>> procedure should inlude fields
+having a leading dot (`.`) or underscore (`_`) in their names.
+The default is TRUE. If *IncludeHiddenFields* is set to TRUE, then
+generated text will contain these otherwise excluded fields.
+
 [[xm_kvp_config_keyquotechar]]
 KeyQuoteChar:: This optional directive takes a single character (see
   <<{module}_config_char,below>>) as argument. It specifies the
@@ -76,6 +91,23 @@ KVDelimiter:: This optional directive takes a single character (see
   directive is not set and the <<xm_kvp_proc_parse_kvp,parse_kvp()>>
   procedure is used, the module will try to guess the delimiter from
   the following: the colon (`:`) or the equal-sign (`=`).
+
+[[xm_kvp_config_quotemethod]]
+QuoteMethod:: This directive can be used to specify the quote method
+  used for the values by <<xm_kvp_proc_to_kvp,to_kvp()>>.
++
+[[xm_kvp_config_quotemethod_all]]
+  All:::
+    The values will be always quoted. This is the default.
++
+[[xm_kvp_config_quotemethod_delimiter]]
+  Delimiter:::
+    The value will be only enclosed in quotes if it contains the
+    delimiter character.
++
+[[xm_kvp_config_quotemethod_none]]
+  None:::
+    The values will not be quoted.
 
 [[xm_kvp_config_kvpdelimiter]]
 KVPDelimiter:: This optional directive takes a single character (see

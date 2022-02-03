@@ -38,5 +38,10 @@ apr_status_t nx_date_to_rfc5424(char *dst,
 				boolean gmt,
 				apr_time_t t);
 apr_status_t nx_date_fix_year(apr_time_t *t);
+apr_status_t nx_date_to_string(char *dst,
+			       apr_size_t dstsize,
+			       const char *fmt,
+			       apr_size_t *retsize,
+			       apr_time_t t);
 
 #endif /* __NX_DATE_H */

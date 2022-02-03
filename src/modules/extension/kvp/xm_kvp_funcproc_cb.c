@@ -16,8 +16,9 @@ void nx_expr_proc__parse_kvp(nx_expr_eval_ctx_t *eval_ctx,
 			     nx_module_t *module,
 			     nx_expr_list_t *args)
 {
-    nx_expr_list_elem_t *arg;
-    nx_value_t value;
+    nx_expr_list_elem_t *source = NULL, *prefix = NULL;
+    nx_value_t source_value;
+    nx_value_t prefix_value;
     nx_kvp_ctx_t *ctx;
     nx_xm_kvp_conf_t *modconf;
     nx_exception_t e;
@@ -32,47 +33,89 @@ void nx_expr_proc__parse_kvp(nx_expr_eval_ctx_t *eval_ctx,
     ASSERT(modconf != NULL);
     ctx = &(modconf->ctx);
 
-    if ( (args != NULL) && ((arg = NX_DLIST_FIRST(args)) != NULL) )
+    if ( args == NULL )
     {
-	ASSERT(arg->expr != NULL);
-	nx_expr_evaluate(eval_ctx, &value, arg->expr);
+	//  parse_kvp() ; no parameter
 
-	if ( value.defined != TRUE )
-	{
-	    throw_msg("source string is undef");
-	}
-	if ( value.type != NX_VALUE_TYPE_STRING )
-	{
-	    nx_value_kill(&value);
-	    throw_msg("string type required for source string");
-	}
-	try
-	{
-	    nx_kvp_parse(eval_ctx->logdata, ctx, value.string->buf, value.string->len);
-	}
-	catch(e)
-	{
-	    nx_value_kill(&value);
-	    rethrow(e);
-	}
-	nx_value_kill(&value);
-    }
-    else
-    {
-	if ( nx_logdata_get_field_value(eval_ctx->logdata, "raw_event", &value) == FALSE )
+	if ( nx_logdata_get_field_value(eval_ctx->logdata, "raw_event", &source_value) == FALSE )
 	{
 	    throw_msg("raw_event field missing");
 	}
-	if ( value.defined != TRUE )
+	if ( source_value.defined != TRUE )
 	{
 	    throw_msg("raw_event field is undef");
 	}
-	if ( value.type != NX_VALUE_TYPE_STRING )
+	if ( source_value.type != NX_VALUE_TYPE_STRING )
 	{
 	    throw_msg("string type required for field 'raw_event'");
 	}
-	nx_kvp_parse(eval_ctx->logdata, ctx, value.string->buf, value.string->len);
+	nx_kvp_parse(eval_ctx->logdata, ctx, source_value.string->buf, source_value.string->len, NULL);
+
+	return;
     }
+
+    //  parse_kvp(...) ; one or two parameter(s)
+
+    // first parameter
+    source = NX_DLIST_FIRST(args);
+    ASSERT(source != NULL);
+
+    // second parameter
+    prefix = NX_DLIST_NEXT(source, link);
+
+    ASSERT(source->expr != NULL);
+    nx_expr_evaluate(eval_ctx, &source_value, source->expr);
+
+    if ( source_value.defined != TRUE )
+    {
+	throw_msg("source string is undef");
+    }
+    if ( source_value.type != NX_VALUE_TYPE_STRING )
+    {
+	nx_value_kill(&source_value);
+	throw_msg("string type required for source string");
+    }
+
+    if ( prefix != NULL )
+    {
+	nx_expr_evaluate(eval_ctx, &prefix_value, prefix->expr);
+	// this will tolerate undef as prefix
+	if ( prefix_value.defined == TRUE )
+	{
+	    if ( prefix_value.type != NX_VALUE_TYPE_STRING )
+	    {
+		nx_value_kill(&prefix_value);
+		throw_msg("string type required for prefix string");
+	    }
+	}
+    }
+
+    try
+    {
+	if ( (prefix == NULL) || ((prefix != NULL) && (prefix_value.defined == FALSE)) )
+	{
+	    // no prefix OR prefix is undef
+	    nx_kvp_parse(eval_ctx->logdata, ctx, source_value.string->buf, source_value.string->len, NULL);
+	}
+	else
+	{
+	    nx_kvp_parse(eval_ctx->logdata, ctx, source_value.string->buf, source_value.string->len, prefix_value.string->buf);
+	}
+    }
+    catch(e)
+    {
+	nx_value_kill(&source_value);
+	if ( prefix != NULL )
+	{
+	    nx_value_kill(&prefix_value);
+	}
+	rethrow(e);
+    }
+    if ( prefix != NULL )
+    {
+	nx_value_kill(&prefix_value);
+    }
+    nx_value_kill(&source_value);
 }
 
 

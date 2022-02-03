@@ -31,6 +31,10 @@
 #define NX_MODULE_DEFAULT_OUTPUT_BUFSIZE 65000
 #define NX_MODULE_DEFAULT_INPUT_BUFSIZE 65000
 
+#define NX_MODULE_INPUT_CONTEXT_FILENAME              "nx_module_filename"
+#define NX_MODULE_INPUT_CONTEXT_RECV_FROM             "nx_module_recv_from"
+#define NX_MODULE_INPUT_CONTEXT_RECV_FROM_STR         "nx_module_recv_from_str"
+
 #ifdef DLL_EXPORT 
 # define NX_MODULE_DECLARATION nx_module_declaration_t __declspec(dllexport)
 #else
@@ -132,11 +136,13 @@ typedef struct nx_module_declaration_t
 
 typedef struct nx_module_data_t nx_module_data_t;
 typedef nx_logdata_t *(nx_module_input_func_t)(nx_module_input_t *input, void *data);
+typedef void (nx_module_input_clean_t)(nx_module_input_t *input, void *data);
 typedef struct nx_module_input_func_decl_t nx_module_input_func_decl_t;
 struct nx_module_data_t
 {
     const char *key;
     void *data;
+    void  (*data_cleanup_fn)(void *data);
     nx_module_data_t *next;
 };
 struct nx_module_input_func_decl_t
@@ -146,6 +152,7 @@ struct nx_module_input_func_decl_t
     const char *name;
     nx_module_input_func_t *func;  ///< return logdata to caller
     nx_module_input_func_t *flush; ///< return logdata to caller forcibly
+    nx_module_input_clean_t *clean; ///< clean up
     void *data;
 };
 struct nx_module_input_t
@@ -164,8 +171,8 @@ struct nx_module_input_t
     // We have filepos retuned by apr_file_seek() but that also includes data in buf which has not been fully read
     // It would lose this data on restart. Currently buflen is subtracted from filepos in im_file but this is not
     // enough if we have incomplete data.
-    //int		incomplete_size;
-    void		*ctx;		///< parser context
+    int			incomplete_len;  ///< consumed bytes from buffer but still resides in parser ctx (not used for generating record)
+    void		*ctx;		///< parser context or user defined context
     nx_module_data_t	*data;	 	///< custom data for the input function, linked list
     const char		*name;		///< name of the input (cert cn, remote IP, filename)
     nx_module_input_func_decl_t *inputfunc;
@@ -225,6 +232,7 @@ struct nx_module_t
     int			priority;	///< the highest priority of all routes this input/output module is part of
     nx_job_t		*job;		///< job for input and output modules, NULL for processors
     nx_module_data_t 	*data; 		///< custom data for the module, linked list
+    apr_thread_mutex_t	*data_mutex;    ///< mutex for 'data' field
     union 
     {
 	nx_module_input_t input;
@@ -245,9 +253,9 @@ const char *nx_module_status_to_string(nx_module_status_t status);
 void nx_module_remove_events(nx_module_t *module);
 void nx_module_remove_events_by_data(nx_module_t *module, void *data);
 apr_status_t nx_module_input_fill_buffer_from_socket(nx_module_input_t *input);
-void nx_module_add_logdata_input(nx_module_t *module,
-				 nx_module_input_t *input,
-				 nx_logdata_t *logdata);
+boolean nx_module_add_logdata_input(nx_module_t *module,
+				    nx_module_input_t *input,
+				    nx_logdata_t *logdata);
 void nx_module_add_logdata_to_route(nx_module_t *module,
 				    nx_route_t *route,
 				    nx_logdata_t *logdata);
@@ -266,7 +274,8 @@ void nx_module_process_schedule_event(nx_module_t *module, nx_event_t *event);
 nx_expr_statement_list_t *nx_module_parse_exec_block(nx_module_t *module,
 						     apr_pool_t *pool,
 						     const nx_directive_t *curr);
-void nx_module_data_set(nx_module_t *module, const char *key, void *data);
+void nx_module_data_set(nx_module_t *module, const char *key, void *data, void(*cleanup_fn)(void *));
+void nx_module_data_cleanup(nx_module_t *module);
 void *nx_module_data_get(nx_module_t *module, const char *key);
 void nx_module_start(nx_module_t *module);
 void nx_module_start_self(nx_module_t *module);
@@ -342,5 +351,7 @@ void nx_module_add_poll_event(nx_module_t *module);
 void nx_module_pollset_poll(nx_module_t *module, boolean readd);
 
 const nx_string_t *nx_get_hostname();
+
+void nx_module_input_flush(nx_module_input_t *input);
 
 #endif	/* __NX_MODULE_H */

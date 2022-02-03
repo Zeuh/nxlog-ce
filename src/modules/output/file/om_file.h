@@ -11,6 +11,7 @@
 #include "../../../common/types.h"
 #include "../../../common/expr.h"
 #include <apr_file_io.h>
+#include <apr_hash.h>
 
 typedef struct nx_om_file_conf_t
 {
@@ -22,6 +23,7 @@ typedef struct nx_om_file_conf_t
     boolean	sync; ///< sync on write
     boolean	createdir; ///< CreateDir
     boolean	in_pollset; ///< true if added to pollset
+    int		retry; ///< number of seconds to retry after
 } nx_om_file_conf_t;
 
 void om_file_open(nx_module_t *module);

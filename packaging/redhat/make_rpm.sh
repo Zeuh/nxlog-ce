@@ -23,10 +23,10 @@ check_os() {
 
 echo "INFO: build distribution is ${DISTRO}"
 
-#move the spec file, if not already done by jenkins
-if [ -f nxlog.spec.${DISTRO}.in ]; then
-    mv nxlog.spec.${DISTRO}.in nxlog.spec.in
-fi
+# uncomment the lines beginning with #@DISTRO@
+perl -pi -e "{
+ s/#@([a-z0-9-]*\|)*${DISTRO}(\|[a-z0-9-]*)*@//;   # uncomment the distro specific parts
+}" $NAME.spec.in
 
 rm -rf $TOPDIR/BUILD
 

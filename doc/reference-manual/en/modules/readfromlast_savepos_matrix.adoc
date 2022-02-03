@@ -1,0 +1,15 @@
+The following matrix shows the outcome of this directive in conjunction
+with the *SavePos* directive:
++
+[options="header"]
+|=====================
+|ReadFromLast|SavePos|Saved Position|Outcome
+|`TRUE`|`TRUE`|No|Reads events that are logged after {productName} is started.
+|`TRUE`|`TRUE`|Yes|Reads events from saved position.
+|`TRUE`|`FALSE`|No|Reads events that are logged after {productName} is started.
+|`TRUE`|`FALSE`|Yes|Reads events that are logged after {productName} is started.
+|`FALSE`|`TRUE`|No|Reads all events.
+|`FALSE`|`TRUE`|Yes|Reads events from saved position.
+|`FALSE`|`FALSE`|No|Reads all events.
+|`FALSE`|`FALSE`|Yes|Reads all events.
+|=====================

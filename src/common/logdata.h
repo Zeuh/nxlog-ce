@@ -81,6 +81,10 @@ void nx_logdata_set_boolean(nx_logdata_t *logdata,
 			    boolean value);
 void nx_logdata_dump_fields(nx_logdata_t *logdata);
 
+void nx_logdata_set_raw_event(nx_logdata_t *logdata);
+
+void nx_logdata_set_raw_event_advanced(nx_logdata_t *logdata, int field_size_limit, const char *field_null_value);
+
 // serialize
 apr_size_t nx_logdata_serialized_size(const nx_logdata_t *logdata);
 apr_size_t nx_logdata_to_membuf(const nx_logdata_t *logdata, char *buf, apr_size_t bufsize);

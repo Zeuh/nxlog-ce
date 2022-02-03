@@ -1,0 +1,10 @@
+.libs
+*.o
+*.so
+*.lo
+*.la
+expr-xm_grok-funcproc.c
+expr-xm_grok-funcproc.h
+.deps
+Makefile
+Makefile.in

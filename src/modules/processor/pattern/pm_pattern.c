@@ -109,7 +109,7 @@ static void pm_pattern_config(nx_module_t *module)
 	}
 	else if ( strcasecmp(curr->directive, "PatternFile") == 0 )
 	{
-	    modconf->patternfile = apr_pstrdup(module->pool, curr->args);
+	    modconf->patternfile = nx_cfg_unquote_string(curr, module->pool);
 	}
 	else
 	{

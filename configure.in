@@ -204,28 +204,69 @@ AC_CHECK_DECLS(AF_UNIX, [HAVE_AF_UNIX=1], [], [#include <sys/types.h>
 ])
 AM_CONDITIONAL([HAVE_AF_UNIX], [test x$HAVE_AF_UNIX != x])
 
+# recvmmsg for im_udp
+AC_CHECK_FUNCS(recvmmsg, [HAVE_RECVMMSG=1])
+if test "x$HAVE_RECVMMSG" = "x1"; then
+   AC_CHECK_DECLS([recvmmsg], [], [], [[#include <sys/socket.h>]])
+fi
+
 # Perl and xm_perl
 AC_ENABLE_FEATURE([xm_perl], ENABLE, yes,
   [build the xm_perl module],
   [yes|no) ;;])
 
 if test "x$ac_cv_enable_xm_perl" = "xyes"; then
-   AC_CHECK_PROGS([PERL], [perl], [NOTFOUND], [])
+   if test "x$MINGW_PREFIX" == "x"; then
+       AC_CHECK_PROGS([PERL], [perl], [NOTFOUND], [])
+   else
+       AC_CHECK_PROGS([PERL], [perl.exe], [NOTFOUND], [])
+   fi
    if test "x$PERL" = "xNOTFOUND"; then
       AC_MSG_WARN([perl binary not found])
    else
       PERL_CFLAGS=`perl -MExtUtils::Embed -e ccopts`
-      PERL_LIBS=`perl -MExtUtils::Embed -e ldopts`
+      if test "x$MINGW_PREFIX" == "x"; then
+          PERL_LIBS=`perl -MExtUtils::Embed -e ldopts`
+      else
+          PERL_LIBS=" -lperl"
+      fi
       SAVED_LIBS=$LIBS
       SAVED_CFLAGS=$CFLAGS
       LIBS="$LIBS $PERL_LIBS"
       CFLAGS="$CFLAGS $PERL_CFLAGS"
       AC_CHECK_FUNCS([perl_parse], [HAVE_PERL=yes], [AC_MSG_WARN([perl cannot be embedded, not building xm_perl])])
-      LIBS=$SAVED_LIBS
+	  LIBS=$SAVED_LIBS
       CFLAGS=$SAVED_CFLAGS
    fi
 fi
 AM_CONDITIONAL([HAVE_PERL], [test x$HAVE_PERL != x])
+
+#im_systemd checks
+AC_CHECK_LIB(systemd, sd_journal_open,[HAVE_SYSTEMD=yes])
+AM_CONDITIONAL([HAVE_SYSTEMD], [test x$HAVE_SYSTEMD != x])
+
+#Python
+AC_ENABLE_FEATURE([xm_python], ENABLE, yes,
+  [build the xm_python module],
+  [yes|no) ;;])
+
+if test "x$ac_cv_enable_xm_python" = "xyes"; then
+    AC_CHECK_PROGS([PYTHON], [python3-config], [NOTFOUND], [])
+    if test "x$PYTHON" = "xNOTFOUND"; then
+        AC_MSG_WARN([python3-config script not found, need to install python3-dev])
+    else
+        PYTHON_CFLAGS=`python3-config --cflags`
+	PYTHON_LIBS=`python3-config --ldflags --embed | grep Usage:`
+        if test "x$PYTHON_LIBS" = "x"; then
+            ### Python 3.8 or higher:
+	    PYTHON_LIBS=`python3-config --ldflags --embed`
+        else
+	    PYTHON_LIBS=`python3-config --ldflags`
+        fi
+        HAVE_PYTHON=yes
+    fi
+fi
+AM_CONDITIONAL([HAVE_PYTHON], [test x$HAVE_PYTHON != x])
 
 
 AM_CONDITIONAL([WIN32], [test "x$WIN32" == "x1"])
@@ -263,6 +304,19 @@ AM_CONDITIONAL(BUILD_DOCUMENTATION, [test x$ac_cv_enable_documentation != xno])
 
 # Automake 1.11 doesn't have serial tests
 #AM_CONDITIONAL(HAVE_SERIAL_TESTS, [test $am__api_version != 1.11])
+
+
+# im_pipe
+case $host in
+        *mingw*)
+        BUILD_IM_PIPE=0
+    ;;
+        *)
+        BUILD_IM_PIPE=1
+    ;;
+esac;
+
+AM_CONDITIONAL([BUILD_IM_PIPE], [test x$BUILD_IM_PIPE = x1])
 
 
 # xm_wtmp
@@ -366,6 +420,8 @@ AC_SUBST(PCRE_LIBS)
 AC_SUBST(PCRE_CFLAGS)
 AC_SUBST(PERL_LIBS)
 AC_SUBST(PERL_CFLAGS)
+AC_SUBST(PYTHON_LIBS)
+AC_SUBST(PYTHON_CFLAGS)
 AC_SUBST(LIBDBI)
 AC_SUBST(LIBCAP)
 AC_SUBST(NX_MODULEDIR)
@@ -405,9 +461,12 @@ AC_OUTPUT(Makefile
 	        src/modules/input/internal/Makefile
 	        src/modules/input/dbi/Makefile
 	        src/modules/input/exec/Makefile
+		src/modules/input/pipe/Makefile
+	        src/modules/input/systemd/Makefile
+	        src/modules/input/perl/Makefile
+	        src/modules/input/python/Makefile
 	      src/modules/processor/Makefile
 	        src/modules/processor/null/Makefile
-	        src/modules/processor/filter/Makefile
 	        src/modules/processor/transformer/Makefile
 	        src/modules/processor/norepeat/Makefile
 	        src/modules/processor/buffer/Makefile
@@ -425,6 +484,9 @@ AC_OUTPUT(Makefile
 	        src/modules/output/uds/Makefile
 	        src/modules/output/exec/Makefile
 	        src/modules/output/http/Makefile
+	        src/modules/output/perl/Makefile
+	        src/modules/output/python/Makefile
+	        src/modules/output/raijin/Makefile
 	      src/modules/extension/Makefile
 	        src/modules/extension/syslog/Makefile
 	        src/modules/extension/exec/Makefile
@@ -432,13 +494,15 @@ AC_OUTPUT(Makefile
 	        src/modules/extension/kvp/Makefile
 	        src/modules/extension/charconv/Makefile
 	        src/modules/extension/json/Makefile
-	            src/modules/extension/json/yajl/Makefile
+	        src/modules/extension/json/yajl/Makefile
 	        src/modules/extension/xml/Makefile
 	        src/modules/extension/gelf/Makefile
 	        src/modules/extension/fileop/Makefile
 	        src/modules/extension/multiline/Makefile
 	        src/modules/extension/perl/Makefile
-			src/modules/extension/wtmp/Makefile
+	        src/modules/extension/wtmp/Makefile
+	        src/modules/extension/grok/Makefile
+	        src/modules/extension/python/Makefile
 	   src/utils/Makefile
 	)
 

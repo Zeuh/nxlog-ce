@@ -17,6 +17,7 @@
 #define OM_TCP_DEFAULT_PORT 514
 #define OM_TCP_DEFAULT_CONNECT_TIMEOUT (APR_USEC_PER_SEC * 30)
 #define OM_TCP_MAX_RECONNECT_INTERVAL 200
+#define OM_TCP_DATA_LIMIT 100
 
 static void om_tcp_accept(nx_module_t *module);
 static void om_tcp_free_listener(nx_module_input_t *input);
@@ -83,6 +84,15 @@ static void om_tcp_stop(nx_module_t *module)
 	    om_tcp_free_listener(tmp);
 	}
     }
+    else
+    {
+	if ( module->output.buflen > 0 )
+	{
+	    // don't send partial data after re-connect
+	    module->output.buflen += module->output.bufstart;
+	}
+	module->output.bufstart = 0;
+    }
 
     if ( omconf->sock != NULL )
     {
@@ -107,6 +117,7 @@ static void om_tcp_write(nx_module_t *module)
     apr_size_t nbytes;
     boolean done = FALSE;
     apr_status_t rv;
+    int datacnt = 0;
 
     ASSERT(module != NULL);
 
@@ -166,6 +177,11 @@ static void om_tcp_write(nx_module_t *module)
 		    nx_module_logqueue_pop(module, module->output.logdata);
 		    nx_logdata_free(module->output.logdata);
 		    module->output.logdata = NULL;
+
+		    if ( ++datacnt >= OM_TCP_DATA_LIMIT )
+		    {
+			done = TRUE;
+		    }
 		}
 	    }
 	}
@@ -190,6 +206,11 @@ static void om_tcp_write(nx_module_t *module)
 			nx_module_logqueue_pop(module, module->output.logdata);
 			nx_logdata_free(module->output.logdata);
 			module->output.logdata = NULL;
+
+			if ( ++datacnt >= OM_TCP_DATA_LIMIT )
+			{
+			    done = TRUE;
+			}
 		    }
 		}
 	    }
@@ -526,6 +547,8 @@ static void om_tcp_config(nx_module_t *module)
     {
 	omconf->connections = apr_pcalloc(module->pool, sizeof(nx_module_input_list_t));
     }
+
+    module->output.pool = nx_pool_create_child(module->pool);
 }
 
 

@@ -9,6 +9,7 @@
 #define __NX_TYPES_H
 
 #ifdef WIN32
+# define NOCRYPT // disable win crypt.h, which has some collisions issues with openssl headers
 # ifndef WINVER
 #  define WINVER 0x0600
 # endif
@@ -19,6 +20,11 @@
 #  include <winsock2.h>
 #  include <mswsock.h>
 # endif
+# define COM_NO_WINDOWS_H
+# include <windows.h>
+# include <wtypes.h>
+# undef COM_NO_WINDOWS_H
+# include <ws2tcpip.h>
 #endif
 
 #include <apr.h>

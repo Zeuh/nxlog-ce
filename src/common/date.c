@@ -1944,3 +1944,24 @@ apr_status_t nx_date_fix_year(apr_time_t *t)
 
     return ( APR_SUCCESS );
 }
+
+
+/*
+ * This is function is used to convert datatime to string.
+ * If the fmt argument is NULL, it uses YYYY-MM-DD hh:mm:ss
+ */
+apr_status_t nx_date_to_string(char *dst,
+			       apr_size_t dstsize,
+			       const char *fmt,
+			       apr_size_t *retsize, ///< can be null if the size of the generated string is not needed
+			       apr_time_t t)
+{
+    apr_size_t rsize;
+    apr_status_t rv;
+
+    if ( retsize != NULL )
+    {
+	*retsize = 19;
+    }
+    return ( nx_date_to_iso(dst, dstsize, t) );
+}

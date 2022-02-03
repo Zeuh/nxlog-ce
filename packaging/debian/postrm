@@ -7,7 +7,7 @@ case "$1" in
 		[ -d /var/lib/nxlog ] && rm -rf /var/lib/nxlog
 		[ -d /var/log/nxlog ] && rm -rf /var/log/nxlog
 		[ -d /var/spool/nxlog ] && rm -rf /var/spool/nxlog
-		[ -d /var/run/nxlog ] && rm -rf /var/run/nxlog
+		[ -d /run/nxlog ] && rm -rf /run/nxlog
 		[ -f /etc/nxlog/nxlog.conf ] && rm -rf /etc/nxlog/nxlog.conf
 
 #		if NUSER_ENTRY=`getent passwd nxlog`; then

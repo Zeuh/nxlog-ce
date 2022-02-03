@@ -24,8 +24,10 @@ typedef struct nx_json_parser_ctx_t
     char *key;
 } nx_json_parser_ctx_t;
 
+boolean nx_json_is_valid(const char *json_text, apr_int64_t json_length);
 void nx_json_parse(nx_json_parser_ctx_t *ctx,
 		   const char *json, size_t len);
 nx_string_t *nx_logdata_to_json(nx_json_parser_ctx_t *ctx);
+nx_string_t *nx_logdata_to_json_string_ex(nx_logdata_t *logdata);
 
 #endif	/* __NX_JSON_H */

@@ -32,6 +32,8 @@ typedef enum nx_event_type_t
     NX_EVENT_MODULE_PAUSE,
     NX_EVENT_MODULE_RESUME,
     NX_EVENT_MODULE_SHUTDOWN,
+    NX_EVENT_CONFIG_CACHE_FLUSH,
+    NX_EVENT_LAST_DUMMY_EVENT      // used as number of event types
 } nx_event_type_t;
 
 #define NX_EVENT_TYPE_LAST NX_EVENT_MODULE_SHUTDOWN
@@ -44,6 +46,7 @@ struct nx_event_t
     boolean			delayed;
     apr_time_t			time;
     void			*data;
+    int				subtype;  ///> module specific type
     int				priority;
     nx_job_t			*job;
 };
@@ -52,7 +55,7 @@ struct nx_event_t
 nx_event_t *nx_event_new();
 void nx_event_free(nx_event_t *event);
 void nx_event_to_jobqueue(nx_event_t *event);
-void nx_event_add(nx_event_t *event);
+nx_event_t *nx_event_add(nx_event_t *event);
 void nx_event_dedupe(nx_job_t *job);
 void nx_event_remove(nx_event_t *event);
 void nx_event_process(nx_event_t *event);

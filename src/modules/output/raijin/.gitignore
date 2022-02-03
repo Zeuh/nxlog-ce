@@ -1,0 +1,11 @@
+.libs
+*.o
+*.so
+*.lo
+*.la
+.libs
+.deps
+Makefile
+Makefile.in
+expr-om_raijin-funcproc.c
+expr-om_raijin-funcproc.h

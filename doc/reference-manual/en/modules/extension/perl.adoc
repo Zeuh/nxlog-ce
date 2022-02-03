@@ -19,7 +19,8 @@ While the <<ref-lang,{ProductName} language>> is already a powerful
 framework, it is not intended to be a fully featured programming
 language and does not provide lists, arrays, hashes, and other features
 available in many high-level languages. With this module, Perl can be
-used to process event data via a built-in Perl interpreter.
+used to process event data via a built-in Perl interpreter. See also
+the <<im_perl,im_perl>> and <<om_perl,om_perl>> modules.
 
 The Perl interpreter is only loaded if the module is declared in the
 configuration. The module will parse the file specified in the
@@ -28,6 +29,22 @@ starts the module. This file should contain one or more methods
 which can be called from the <<config_module_exec,Exec>> directive of
 any module that will use Perl for log processing. See the
 <<xm_perl_config_examples,example>> below.
+
+WARNING: Perl code defined via this module must not be called from
+         the <<im_perl,im_perl>> and <<om_perl,om_perl>> modules as
+         that would involve two Perl interpreters and will likely
+         result in a crash.
+
+[NOTE]
+====
+To use the _xm_perl_ module on Windows, a separate Perl environment must be
+installed. Currently, the only environment supported is a specific version of
+link:http://strawberryperl.com[Strawberry Perl], {windows-perl-version}. Newer
+versions will not work. See the
+link:http://strawberryperl.com/release-notes/5.28.2.1-64bit.html[release notes].
+To download the MSI installer for this version (100 MB),
+link:http://strawberryperl.com/download/5.28.2.1/strawberry-perl-5.28.2.1-64bit.msi[click here].
+====
 
 To access event data, the Log::Nxlog module must be included, which provides
 the following methods.
@@ -86,6 +103,29 @@ PerlCode:: This mandatory directive expects a file containing valid
   Perl code. This file is read and parsed by the Perl
   interpreter. Methods defined in this file can be called with the
   <<xm_perl_proc_call,call()>> procedure.
++
+[NOTE]
+====
+On Windows, the Perl script invoked by the *PerlCode* directive must define
+the Perl library paths at the beginning of the script to provide access to the
+Perl modules.
+
+.nxlog-windows.pl
+[source,perl]
+----
+include::../../../../../test/modules/extension/perl/nxlog-windows.pl[]
+----
+====
+
+[[xm_perl_config_config]]
+Config:: This optional directive allows you to pass configuration strings
+  to the script file defined by the <<xm_perl_config_perlcode, PerlCode>>
+  directive. This is a block directive and any text enclosed within
+  `<Config></Config>` is submitted as a single string literal to the Perl code.
++
+NOTE: If you pass several values using this directive (for example,
+separated by the `\n` delimiter) be sure to parse the string correspondingly
+inside the Perl code.
 
 include::../../apidoc-xm_perl.adoc[]
 

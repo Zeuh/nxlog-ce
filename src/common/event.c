@@ -52,6 +52,8 @@ const char *nx_event_type_to_string(nx_event_type_t type)
 	    return "MODULE_RESUME";
 	case NX_EVENT_MODULE_SHUTDOWN:
 	    return "MODULE_SHUTDOWN";
+	case NX_EVENT_CONFIG_CACHE_FLUSH:
+	    return "CONFIG_CACHE_FLUSH";
 	default:
 	    nx_panic("invalid type: %d", type);
     }
@@ -340,7 +342,7 @@ void nx_event_to_jobqueue(nx_event_t *event)
 
 
 
-void nx_event_add(nx_event_t *event)
+nx_event_t *nx_event_add(nx_event_t *event)
 {
     nx_ctx_t *ctx;
     nxlog_t *nxlog;
@@ -370,8 +372,10 @@ void nx_event_add(nx_event_t *event)
 	    CHECKERR(apr_thread_cond_signal(nxlog->event_cond));
 	}
     }
-    
+
     nx_unlock();
+
+    return event;
 }
 
 

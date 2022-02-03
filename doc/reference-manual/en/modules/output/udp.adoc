@@ -27,6 +27,17 @@ Port:: The module will connect to this port number on the remote
 
 '''
 
+[[om_udp_config_localport]]
+LocalPort:: This optional directive specifies the local port number of
+  the connection. If this is not specified a random high port number
+  will be used, which is not always ideal in firewalled network
+  environments.
+
+[[om_udp_config_outputtype]]
+OutputType:: See the <<config_outputtype,OutputType>> directive in the
+  list of common module directives. If this directive is not specified, the
+default is <<config_outputtype_dgram,Dgram>>.
+
 [[om_udp_config_sockbufsize]]
 SockBufSize:: This optional directive sets the socket buffer size
   (SO_SNDBUF) to the value specified. If this is not set, the

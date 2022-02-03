@@ -157,6 +157,10 @@ void nx_expr_proc__exec_async(nx_expr_eval_ctx_t *eval_ctx,
 				     (const char * const *) env, (apr_procattr_t*) pattr, pool),
 		     "couldn't execute process %s", cmd);
 	log_debug("process %d forked with exec_async()", proc.pid);
+#ifdef WIN32
+	CloseHandle(proc.hproc);
+	proc.hproc = NULL;
+#endif
     }
     catch(e)
     {

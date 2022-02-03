@@ -14,6 +14,7 @@ typedef struct nx_om_udp_conf_t
 {
     const char		*host;
     apr_port_t		port;
+    apr_port_t		localport;
     apr_socket_t	*sock;
     int			sockbufsize;
     int			reconnect;

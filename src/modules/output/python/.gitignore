@@ -1,0 +1,8 @@
+.libs
+*.o
+*.so
+*.lo
+*.la
+.deps
+Makefile
+Makefile.in

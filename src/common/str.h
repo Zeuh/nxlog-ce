@@ -68,6 +68,8 @@ nx_string_t *nx_string_sprintf_append(nx_string_t 	*str,
 
 nx_string_t *nx_string_escape(nx_string_t *str);
 size_t nx_string_unescape_c(char *str);
+nx_string_t *nx_string_escape_json(nx_string_t *str);
+nx_string_t *nx_string_unescape_json(nx_string_t *str);
 boolean nx_string_validate_utf8(nx_string_t *str, boolean needfix, boolean throw);
 nx_string_t *nx_string_strip_crlf(nx_string_t *str);
 
@@ -75,5 +77,18 @@ char *nx_utf8_find_next_char(char *p,
 			     char *end);
 boolean nx_utf8_is_valid_char(const char *src,
 			      int32_t length);
+
+/**
+ * Replaces substring started from @param pos, length @param len with @param to string and returns
+ * position next after replaced substring
+ * @param str - source string
+ * @param pos - substring position which will be replaced
+ * @param len - substring length. If the @param pos + @param len is greater then total string length,
+ * 		the nx_string_replace will replace from @param pos to the end of string
+ * @param to - string which will be inserted
+ * @param n - symbols count. -1 to auto (zstring)
+ * @return  position of the next character after replaced substring.
+ */
+uint32_t nx_string_replace(nx_string_t *str, uint32_t pos, uint32_t len, const char *to, int n);
 
 #endif	/* __NX_STRING_H */

@@ -17,6 +17,7 @@
 
 #define NX_LOGMODULE NX_LOGMODULE_MODULE
 
+#define OM_FILE_MAX_RETRY_INTERVAL 200
 
 static void om_file_create_dir(nx_module_t *module, const char *filename)
 {
@@ -81,11 +82,11 @@ void om_file_open(nx_module_t *module)
 #ifndef WIN32
     if ( (flags = fcntl(fd, F_GETFL, 0)) == -1 )
     {
-	throw_errno("fcnt failed");
+	throw_errno("fcntl failed");
     }
     if ( fcntl(fd, F_SETFL, flags | O_NONBLOCK) == -1 )
     {
-	throw_errno("fcnt failed");
+	throw_errno("fcntl failed");
     }
 #endif
 }
@@ -185,6 +186,8 @@ static void om_file_write(nx_module_t *module)
     {
 	if ( module->output.buflen > 0 )
 	{
+	    apr_status_t rv;
+
 	    nbytes = module->output.buflen;
 	    //log_debug("om_file write %d bytes: [%s]", nbytes, module->output.buf);
 	    if ( omconf->file == NULL )
@@ -192,27 +195,43 @@ static void om_file_write(nx_module_t *module)
 		om_file_open(module);
 	    }
 	    ASSERT(omconf->file != NULL);
-	    CHECKERR_MSG(apr_file_write(omconf->file, module->output.buf + module->output.bufstart, &nbytes),
-			 "apr_file_write failed");
 
-	    if ( omconf->sync == TRUE )
+	    rv = apr_file_write(omconf->file, module->output.buf + module->output.bufstart, &nbytes);
+	    if ( rv != APR_SUCCESS )
 	    {
-#ifdef HAVE_APR_FILE_SYNC
-		CHECKERR_MSG(apr_file_sync(omconf->file),
-			     "apr_file_sync failed on %s", omconf->filename);
-#endif
-	    }
-
-	    if ( nbytes < module->output.buflen )
-	    {
-		if ( omconf->in_pollset == FALSE )
+		if ( APR_STATUS_IS_EAGAIN(rv) || APR_STATUS_IS_TIMEUP(rv) )
 		{
-		    nx_module_pollset_add_file(module, omconf->file, APR_POLLOUT);
+		    nx_module_pollset_add_file(module, omconf->file, APR_POLLOUT | APR_POLLHUP);
 		    nx_module_add_poll_event(module);
-		    omconf->in_pollset = TRUE;
+		    done = TRUE;
 		}
-		done = TRUE;
+		else
+		{
+		    throw(rv, "apr_file_write failed");
+		}
 	    }
+	    else
+	    {
+		if ( omconf->sync == TRUE )
+		{
+#ifdef HAVE_APR_FILE_SYNC
+		    CHECKERR_MSG(apr_file_sync(omconf->file),
+				 "apr_file_sync failed on %s", omconf->filename);
+#endif
+		}
+
+		if ( nbytes < module->output.buflen )
+		{
+		    if ( omconf->in_pollset == FALSE )
+		    {
+			nx_module_pollset_add_file(module, omconf->file, APR_POLLOUT);
+			nx_module_add_poll_event(module);
+			omconf->in_pollset = TRUE;
+		    }
+		    done = TRUE;
+		}
+	    }
+
 	    ASSERT(nbytes <= module->output.buflen);
 	    module->output.bufstart += nbytes;
 	    module->output.buflen -= nbytes;
@@ -414,21 +433,86 @@ static void om_file_init(nx_module_t *module)
 }
 
 
+static void om_file_add_retry_event(nx_module_t *module)
+{
+    nx_event_t *event;
+    nx_om_file_conf_t *omconf;
+
+    omconf = (nx_om_file_conf_t *) module->config;
+
+    if ( omconf->retry == 0 )
+    {
+	omconf->retry = 1;
+    }
+    else
+    {
+	omconf->retry *= 2;
+    }
+    if ( omconf->retry > OM_FILE_MAX_RETRY_INTERVAL )
+    {
+	omconf->retry = OM_FILE_MAX_RETRY_INTERVAL;
+    }
+
+    log_info("retrying write in %d seconds", omconf->retry);
+
+    event = nx_event_new();
+    event->module = module;
+    event->delayed = TRUE;
+    event->type = NX_EVENT_RECONNECT;
+    event->time = apr_time_now() + APR_USEC_PER_SEC * omconf->retry;
+    event->priority = module->priority;
+    nx_event_add(event);
+}
+
+
+
+static void io_err_handler(nx_module_t *module, nx_exception_t *e)
+{
+    ASSERT(e != NULL);
+    ASSERT(module != NULL);
+
+    nx_module_stop_self(module);
+    om_file_stop(module);
+    om_file_add_retry_event(module);
+    rethrow(*e);
+}
+
+
+
 
 static void om_file_event(nx_module_t *module, nx_event_t *event)
 {
     nx_om_file_conf_t *omconf;
+    nx_exception_t e;
 
     ASSERT(event != NULL);
+    omconf = (nx_om_file_conf_t *) module->config;
+    ASSERT(omconf);
 
     switch ( event->type )
     {
+        case NX_EVENT_RECONNECT:
+	    // This is a retry - not a reconnect
+	    nx_module_start_self(module);
+	    break;
 	case NX_EVENT_WRITE:
-	    omconf = (nx_om_file_conf_t *) module->config;
 	    omconf->in_pollset = FALSE;
 	    // fallthrough
 	case NX_EVENT_DATA_AVAILABLE:
-	    om_file_write(module);
+	    try
+	    {
+		om_file_write(module);
+
+		if (omconf->retry != 0)
+		{
+		    log_debug("write succeeded for module '%s' ", module->name);
+		    omconf->retry = 0;
+		}
+	    }
+	    catch(e)
+	    {
+		io_err_handler(module, &e);
+	    }
 	    break;
 	case NX_EVENT_POLL:
 	    if ( nx_module_get_status(module) == NX_MODULE_STATUS_RUNNING )

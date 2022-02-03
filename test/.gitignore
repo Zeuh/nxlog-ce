@@ -8,3 +8,5 @@ Makefile
 module-tester.sh.log
 conf-tester.sh.log
 test-suite.log
+tmp/
+
