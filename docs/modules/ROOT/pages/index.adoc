@@ -1,0 +1,11 @@
+= {productNameCE} Reference Manual
+
+{author} -- Version {productversion}, February 2022 | {copyright} {companyNameFormal} 2022
+
+include::partial$man-pages.adoc[leveloffset=+1]
+
+include::partial$configuration.adoc[]
+
+include::partial$language.adoc[]
+
+include::partial$modules.adoc[leveloffset=-1]

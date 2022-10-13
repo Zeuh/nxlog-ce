@@ -20,11 +20,11 @@ case "$1" in
 	chmod 0770 /etc/nxlog/nxlog.d
 	chown -R nxlog:nxlog /etc/nxlog/nxlog.d
 
-	if ! [ -d /run/nxlog ]; then
-		mkdir -p /run/nxlog
-	fi
-	chown nxlog:nxlog /run/nxlog
-	chmod 1770 /run/nxlog
+#	if ! [ -d /run/nxlog ]; then
+#		mkdir -p /run/nxlog
+#	fi
+#	chown nxlog:nxlog /run/nxlog
+#	chmod 1770 /run/nxlog
 
 	if ! [ -d /var/lib/nxlog ]; then
 		mkdir -p /var/lib/nxlog

@@ -830,8 +830,7 @@ apr_status_t nx_date_parse_apache(apr_time_t *t,
 				  const char **dateend)
 {
     apr_status_t rv;
-    time_t tval;
-    struct tm ds;
+    apr_time_exp_t ds;
     int mint, mon;
     const char *timstr, *tzstr;
     int gmtoff = 0;
@@ -912,29 +911,20 @@ apr_status_t nx_date_parse_apache(apr_time_t *t,
     }	
     ds.tm_year -= 1900;
 
-#ifdef HAVE_STRUCT_TM_TM_GMTOFF
-    ds.tm_gmtoff = gmtoff * 60;
-#endif
+    ds.tm_usec = 0;
     ds.tm_isdst = -1;
+    ds.tm_gmtoff = gmtoff * 60;
 
-    if ( (tval = mktime(&ds)) == -1 )
-    {
-        return ( APR_EBADDATE );
-    }
-    
-    if ( (rv = apr_time_ansi_put(t, tval)) != APR_SUCCESS )
+    if ( (rv = apr_time_exp_gmt_get(t, &ds)) != APR_SUCCESS )
     {
 	return ( rv );
     }
-#ifndef HAVE_STRUCT_TM_TM_GMTOFF
-    *t -= gmtoff * 60 * APR_USEC_PER_SEC;
-#endif
 
     if ( dateend != NULL )
     {
 	*dateend = date + offs;
     }
-    
+
     return ( APR_SUCCESS );
 }
 
@@ -1198,9 +1188,6 @@ apr_status_t nx_date_parse_iso(apr_time_t  *t,
 	tm.tm_sec = ds.tm_sec;
 	tm.tm_isdst = -1;
 
-#ifdef HAVE_STRUCT_TM_TM_GMTOFF
-	ds.tm_gmtoff = 0;
-#endif
 	if ( (tval = mktime(&tm)) == -1 )
 	{
 	    return ( APR_EBADDATE );
@@ -1212,7 +1199,6 @@ apr_status_t nx_date_parse_iso(apr_time_t  *t,
 	}
 	
 	*t += usec;
-	//ds.tm_gmtoff = get_gmtoff_localtime();
     }
 
 
@@ -1408,6 +1394,7 @@ apr_status_t nx_date_parse_cisco(apr_time_t  *t,
 #endif
     ds.tm_isdst = -1;
 
+    // TODO: same remark about mktime being dependant on the local timezone
     if ( (tval = mktime(&ds)) == -1 )
     {
         return ( APR_EBADDATE );
@@ -1436,6 +1423,7 @@ apr_status_t nx_date_parse_win(apr_time_t  *t,
 			       const char *date,
 			       const char **dateend)
 {
+    apr_time_exp_t ds_apr;
     struct tm ds;
     apr_status_t rv;
     const char *timstr;
@@ -1446,6 +1434,7 @@ apr_status_t nx_date_parse_win(apr_time_t  *t,
     int32_t usec = 0;
     int gmtoff = 0;
     boolean negtz = FALSE;
+    boolean have_timezone = FALSE;
 
     if ( !date )
     {
@@ -1483,17 +1472,22 @@ apr_status_t nx_date_parse_win(apr_time_t  *t,
 
 	if ( date[offs] == '+' )
 	{
+	    have_timezone = TRUE;
 	    offs++;
 	}
 	if ( date[offs] == '-' )
 	{
+	    have_timezone = TRUE;
 	    offs++;
 	    negtz = TRUE;
 	}
-	gmtoff = (date[offs] - '0') * 100 + (date[offs + 1] - '0') * 10 + (date[offs + 2] - '0');
-	if ( negtz == TRUE )
+	if ( have_timezone == TRUE )
 	{
-	    gmtoff *= -1;
+	    gmtoff = (date[offs] - '0') * 100 + (date[offs + 1] - '0') * 10 + (date[offs + 2] - '0');
+	    if ( negtz == TRUE )
+	    {
+		gmtoff *= -1;
+	    }    
 	}
     }
     else
@@ -1507,7 +1501,7 @@ apr_status_t nx_date_parse_win(apr_time_t  *t,
     }
 
     if ( (ds.tm_hour > 23) || (ds.tm_min > 59) || (ds.tm_sec > 61) )
-    { 
+    {
         return ( APR_EBADDATE );
     }
 
@@ -1522,36 +1516,49 @@ apr_status_t nx_date_parse_win(apr_time_t  *t,
     }	
     ds.tm_year -= 1900;
 
+
 #ifdef HAVE_STRUCT_TM_TM_GMTOFF
     ds.tm_gmtoff = gmtoff * 60;
 #endif
     ds.tm_isdst = -1;
 
-    if ( (tval = mktime(&ds)) == -1 )
+    if ( have_timezone == TRUE )
     {
-        return ( APR_EBADDATE );
-    }
-    
-    if ( (rv = apr_time_ansi_put(t, tval)) != APR_SUCCESS )
-    {
-	return ( rv );
-    }
-    *t += usec;
-#ifndef HAVE_STRUCT_TM_TM_GMTOFF
-    *t += gmtoff * 60 * APR_USEC_PER_SEC;
-#endif
+	ds_apr.tm_year = ds.tm_year;
+	ds_apr.tm_mon = ds.tm_mon;
+	ds_apr.tm_mday = ds.tm_mday;
+	ds_apr.tm_hour = ds.tm_hour;
+	ds_apr.tm_min = ds.tm_min;
+	ds_apr.tm_sec = ds.tm_sec;
+	ds_apr.tm_isdst = -1;
+	ds_apr.tm_usec = usec;
+	ds_apr.tm_gmtoff = gmtoff * 60;
 
-/* this doesn't work properly: we have to use mktime
-    if ( (rv = apr_time_exp_gmt_get(t, &ds)) != APR_SUCCESS )
-    {
-        return ( rv );
+	rv = apr_time_exp_gmt_get(t, &ds_apr);
+	if ( rv != APR_SUCCESS )
+	{
+	    return ( rv );
+	}
     }
-*/
+    else
+    {
+	if ( (tval = mktime(&ds)) == -1 )
+	{
+	    return ( APR_EBADDATE );
+	}
+
+	if ( (rv = apr_time_ansi_put(t, tval)) != APR_SUCCESS )
+	{
+	    return ( rv );
+	}
+	*t += usec;
+    }
+
     if ( dateend != NULL )
     {
 	*dateend = date + offs;
     }
-    
+
     return ( APR_SUCCESS );
 }
 
@@ -1952,12 +1959,12 @@ apr_status_t nx_date_fix_year(apr_time_t *t)
  */
 apr_status_t nx_date_to_string(char *dst,
 			       apr_size_t dstsize,
-			       const char *fmt,
+			       const char *fmt UNUSED,
 			       apr_size_t *retsize, ///< can be null if the size of the generated string is not needed
 			       apr_time_t t)
 {
-    apr_size_t rsize;
-    apr_status_t rv;
+    apr_size_t rsize UNUSED;
+    apr_status_t rv UNUSED;
 
     if ( retsize != NULL )
     {

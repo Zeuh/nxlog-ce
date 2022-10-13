@@ -85,8 +85,8 @@ void nx_ssl_error(boolean printerror,
 {
     const char *str;
     unsigned long errcode;
-    const char *libstr;
-    const char *funcstr;
+    const char *libstr = NULL;
+    const char *funcstr = NULL;
     nx_loglevel_t loglevel = NX_LOGLEVEL_ERROR;
     nx_ctx_t *ctx;
     char errmsg[512];
@@ -119,7 +119,9 @@ void nx_ssl_error(boolean printerror,
     while ( ((unsigned long) (errcode = ERR_get_error())) > 0 )
     {
 	str = ERR_reason_error_string(errcode);
+#if OPENSSL_VERSION_NUMBER < 0x30000000L
 	funcstr = ERR_func_error_string(errcode);
+#endif
 	libstr = ERR_lib_error_string(errcode);
 	if ( libstr == NULL )
 	{
@@ -138,16 +140,26 @@ void nx_ssl_error(boolean printerror,
 	    }
 	    else
 	    {
+#if OPENSSL_VERSION_NUMBER < 0x30000000L
 		throw_msg("unknown SSL error, code: %ld, lib: %s, func: %s",
 			  (long int) errcode, libstr, funcstr);
+#else
+		throw_msg("unknown SSL error, code: %ld, lib: %s",
+			  (long int) errcode, libstr);
+#endif
 	    }
 	}
 	else
 	{
 	    if ( loglevel == NX_LOGLEVEL_DEBUG )
 	    {
+#if OPENSSL_VERSION_NUMBER < 0x30000000L
 		throw_msg("SSL error, %s, %s [lib:%s func:%s]", errmsg, str,
 			  libstr, funcstr);
+#else
+		throw_msg("SSL error, %s, %s [lib:%s]", errmsg, str,
+			  libstr);
+#endif
 	    }
 	    else
 	    {
@@ -617,19 +629,24 @@ int nx_ssl_write(SSL *ssl, const char *buf, int *size)
 
 void nx_ssl_destroy(SSL **ssl)
 {
-    SSL_CTX *ssl_ctx;
+    nx_ssl_data_t *ssl_data;
 
     if ( *ssl == NULL )
     {
 	return;
     }
 
-    ssl_ctx = SSL_get_SSL_CTX(*ssl);
-    SSL_shutdown(*ssl);
-    if ( ssl_ctx != NULL )
+    ssl_data = SSL_get_ex_data(*ssl, nx_ssl_data_idx);
+    if ( ssl_data != NULL )
     {
-	SSL_CTX_free(ssl_ctx);
+	if ( ssl_data->no_shutdown == FALSE )
+	{
+	    SSL_shutdown(*ssl);
+	}
+
+	free(ssl_data);
     }
+
     SSL_free(*ssl);
     *ssl = NULL;
 }

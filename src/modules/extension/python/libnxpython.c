@@ -213,6 +213,7 @@ void nx_python_log_err(void)
         py_repr = PyObject_Repr(py_value);
 	if ( py_repr == NULL )
 	{
+	    py_enc_repr = NULL;
 	    // for debugging purpose
 	    log_error("Python ERROR: PyObject_Repr(py_value) returned NULL in 'nx_python_log_err()'");
 	}
@@ -221,8 +222,8 @@ void nx_python_log_err(void)
 	    py_enc_repr = PyUnicode_AsEncodedString(py_repr, "utf-8", "replace");
 	    log_error("Python ERROR: %s", PyBytes_AsString(py_enc_repr));
 	}
-        Py_XDECREF(py_repr);
-        Py_DECREF(py_value);
+	Py_DECREF(py_value);
+	Py_XDECREF(py_repr);
 	Py_XDECREF(py_enc_repr);
     }
     if ( py_traceback != NULL )
@@ -285,8 +286,6 @@ static void nx_python_global_init(void)
         // Global init
         Py_InitializeEx(0);
 
-	// GIL acquired
-	PyEval_InitThreads();
 	nx_ctx_data_set(nx_ctx_get(), NX_PYTHON_GLOBAL_THREADSTATE, PyThreadState_Get());
     }
     else
@@ -455,14 +454,13 @@ void nx_python_finalize(nx_python_conf_t * conf)
 
     // destroys all thread states for this interpreter
     PyInterpreterState_Clear(conf->py_interpreter);
+    // release GIL
+    PyEval_SaveThread();
 
     // destroys the interpreter
     PyInterpreterState_Delete(conf->py_interpreter);
 
     conf->py_interpreter = NULL;
-
-    // release GIL
-    PyEval_ReleaseLock();
 
     nx_python_finalize_global();
 
@@ -501,10 +499,10 @@ void nx_python_init(nx_module_t * module, nx_python_conf_t * conf, const char * 
     log_debug("Loading PYTHON script: dir=%s, module=%s",
 	      path,
 	      info.name);
-    char *py_path = set_python_env(module->pool, path);
 
     ASSERT(conf->thread_state_key == NULL);
     ASSERT(apr_threadkey_private_create(&(conf->thread_state_key), NULL, module->pool) == APR_SUCCESS);
+    set_python_env(module->pool, path);
 
     nx_python_global_init();
 
@@ -526,16 +524,6 @@ void nx_python_init(nx_module_t * module, nx_python_conf_t * conf, const char * 
 
     try
     {
-#ifdef WIN32
-	// on linux it didn't work
-	ASSERT(py_path != NULL);
-	nx_string_t *py_append = nx_string_create("import sys\nsys.path.append('", -1);
-	nx_string_append_throw(py_append, py_path, -1);
-	nx_string_append_throw(py_append, "')\n", -1);
-	PyRun_SimpleString(py_append->buf);
-	nx_string_free(py_append);
-#endif
-
 	log_debug("calling PyImport_ImportModule()");
         // Load lib module
         conf->py_module = PyImport_ImportModule("nxlog");

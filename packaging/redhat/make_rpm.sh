@@ -19,7 +19,7 @@ check_os() {
     fi
 }
 
-[[ ${DISTRO} =~ ^(generic|sles15|sles12|sles11|rhel7|rhel8|rhel6)$ ]] || check_os
+[[ ${DISTRO} =~ ^(generic|sles15|sles12|sles11|rhel7|rhel8|rhel9|rhel6)$ ]] || check_os
 
 echo "INFO: build distribution is ${DISTRO}"
 

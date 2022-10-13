@@ -125,6 +125,7 @@ static void om_python_write(nx_module_t *module)
     nx_python_log_err();
     nx_python_end_section(conf->py_conf);
     nx_module_logqueue_pop(module, logdata);
+    nx_logdata_free(logdata);
 }
 
 static void om_python_config(nx_module_t *module)

@@ -269,7 +269,7 @@ static const char *parse_syslog_priority(const char *string,
 	    loglevel = NX_LOGLEVEL_INFO;
 	    break;
 	case NX_SYSLOG_SEVERITY_ALERT:
-	    loglevel = NX_LOGLEVEL_WARNING;
+	    loglevel = NX_LOGLEVEL_CRITICAL;
 	    break;
 	case NX_SYSLOG_SEVERITY_CRIT:
 	    loglevel = NX_LOGLEVEL_CRITICAL;
@@ -278,7 +278,7 @@ static const char *parse_syslog_priority(const char *string,
 	    loglevel = NX_LOGLEVEL_DEBUG;
 	    break;
 	case NX_SYSLOG_SEVERITY_EMERG:
-	    loglevel = NX_LOGLEVEL_ERROR;
+	    loglevel = NX_LOGLEVEL_CRITICAL;
 	    break;
 	case NX_SYSLOG_SEVERITY_NOPRI:
 	    loglevel = NX_LOGLEVEL_INFO;

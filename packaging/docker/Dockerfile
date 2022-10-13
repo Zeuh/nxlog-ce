@@ -1,4 +1,4 @@
-FROM rockylinux/rockylinux:8.5
+FROM rockylinux/rockylinux:9
 MAINTAINER NXLog Ltd <operations@nxlog.org>
 
 ENV NXLOG_VERSION=nxlog-ce-version
@@ -23,7 +23,7 @@ ADD nxlog-ce-*.rpm /opt/
 RUN yum update -y && yum install -y epel-release
 
 # install nxlog and available dependencies
-RUN yum install -y nxlog-*.rpm
+RUN yum install -y nxlog-*.rpm && mkdir -p /run/nxlog && chown nxlog /run/nxlog
 
 # yum and workdir cleanup
 RUN yum clean all && \

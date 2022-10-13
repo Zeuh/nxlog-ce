@@ -9,11 +9,11 @@ EXTRA_DIST	= $(test_scripts) tester.pl conftest.txt test.log \
 	          $(TEST_FILES) common.conf $(wildcard cert/*.pem)
 
 modules-stamp:
-	-rm -f $(top_srcdir)/src/modules/extension/*.so
-	-rm -f $(top_srcdir)/src/modules/input/*.so
-	-rm -f $(top_srcdir)/src/modules/processor/*.so
-	-rm -f $(top_srcdir)/src/modules/output/*.so
-	-cd $(top_srcdir)/src/modules/extension && find . -name "xm_*.so" -exec ln -s {} \;
-	-cd $(top_srcdir)/src/modules/input && find . -name "im_*.so" -exec ln -s {} \;
-	-cd $(top_srcdir)/src/modules/processor && find . -name "pm_*.so" -exec ln -s {} \;
-	-cd $(top_srcdir)/src/modules/output && find . -name "om_*.so" -exec ln -s {} \;
+	-rm -f $(top_srcdir)/src/modules/extension/*$(SHREXT)
+	-rm -f $(top_srcdir)/src/modules/input/*$(SHREXT)
+	-rm -f $(top_srcdir)/src/modules/processor/*$(SHREXT)
+	-rm -f $(top_srcdir)/src/modules/output/*$(SHREXT)
+	-cd $(top_srcdir)/src/modules/extension && find . -name "xm_*$(SHREXT)" -exec ln -s {} \;
+	-cd $(top_srcdir)/src/modules/input && find . -name "im_*$(SHREXT)" -exec ln -s {} \;
+	-cd $(top_srcdir)/src/modules/processor && find . -name "pm_*$(SHREXT)" -exec ln -s {} \;
+	-cd $(top_srcdir)/src/modules/output && find . -name "om_*$(SHREXT)" -exec ln -s {} \;

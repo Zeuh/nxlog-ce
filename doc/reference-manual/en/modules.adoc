@@ -23,6 +23,8 @@ include::modules/extension/fileop.adoc[]
 
 include::modules/extension/gelf.adoc[]
 
+include::modules/extension/grok.adoc[]
+
 include::modules/extension/json.adoc[]
 
 include::modules/extension/kvp.adoc[]
@@ -30,17 +32,14 @@ include::modules/extension/kvp.adoc[]
 include::modules/extension/multiline.adoc[]
 
 include::modules/extension/perl.adoc[]
-include::modules/input/perl.adoc[]
-include::modules/output/perl.adoc[]
+
+include::modules/extension/python.adoc[]
 
 include::modules/extension/syslog.adoc[]
 
 include::modules/extension/wtmp.adoc[]
 
 include::modules/extension/xml.adoc[]
-
-include::modules/extension/grok.adoc[]
-include::modules/extension/python.adoc[]
 
 [[input-modules]]
 [multipage-level=2]
@@ -70,18 +69,21 @@ include::modules/input/mark.adoc[]
 
 include::modules/input/null.adoc[]
 
+include::modules/input/perl.adoc[]
+
 include::modules/input/pipe.adoc[]
 
+include::modules/input/python.adoc[]
+
 include::modules/input/ssl.adoc[]
+
+include::modules/input/systemd.adoc[]
 
 include::modules/input/tcp.adoc[]
 
 include::modules/input/udp.adoc[]
 
 include::modules/input/uds.adoc[]
-
-include::modules/input/systemd.adoc[]
-include::modules/input/python.adoc[]
 
 [[processor-modules]]
 [multipage-level=2]
@@ -125,6 +127,12 @@ include::modules/output/http.adoc[]
 
 include::modules/output/null.adoc[]
 
+include::modules/output/perl.adoc[]
+
+include::modules/output/python.adoc[]
+
+include::modules/output/raijin.adoc[]
+
 include::modules/output/ssl.adoc[]
 
 include::modules/output/tcp.adoc[]
@@ -132,7 +140,3 @@ include::modules/output/tcp.adoc[]
 include::modules/output/udp.adoc[]
 
 include::modules/output/uds.adoc[]
-
-include::modules/output/python.adoc[]
-
-include::modules/output/raijin.adoc[]

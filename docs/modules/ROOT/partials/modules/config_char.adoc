@@ -1,0 +1,77 @@
+[id='{module}_config_char_single']
+Unquoted single character:: Any printable character can be specified
+  as an unquoted character, except for the backslash (`\`):
++
+----
+Delimiter ;
+----
+
+[id='{module}_config_char_control]
+Control characters:: The following non-printable characters can be
+  specified with escape sequences:
++
+--
+  \a::: audible alert (bell)
+  \b::: backspace
+  \t::: horizontal tab
+  \n::: newline
+  \v::: vertical tab
+  \f::: formfeed
+  \r::: carriage return
+--
++
+For example, to use TAB delimiting:
++
+----
+Delimiter \t
+----
+
+[id='{module}_config_char_single_quote]
+A character in single quotes:: The configuration parser strips
+  whitespace, so it is not possible to define a space as the delimiter
+  unless it is enclosed within quotes:
++
+----
+Delimiter ' '
+----
++
+Printable characters can also be enclosed:
++
+----
+Delimiter ';'
+----
++
+The backslash can be specified when enclosed within quotes:
++
+----
+Delimiter '\'
+----
+
+[id='{module}_config_char_double_quote]
+A character in double quotes:: Double quotes can be used like single
+  quotes:
++
+----
+Delimiter " "
+----
++
+The backslash can be specified when enclosed within double quotes:
++
+----
+Delimiter "\"
+----
+
+[id='{module}_config_char_hex_code]
+A hexadecimal ASCII code:: Hexadecimal ASCII character codes can also
+  be used by prepending `0x`. For example, the space can be specified
+  as:
++
+----
+Delimiter 0x20
+----
++
+This is equivalent to:
++
+----
+Delimiter " "
+----

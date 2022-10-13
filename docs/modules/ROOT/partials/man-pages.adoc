@@ -1,0 +1,4 @@
+= Man Pages
+
+* xref:man-nxlog.adoc[] -- The manual page for the main {productName} agent
+* xref:man-nxlog-processor.adoc[] -- The manual page for the {productName} offline processor

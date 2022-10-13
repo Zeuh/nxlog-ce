@@ -446,7 +446,7 @@ boolean nx_config_cache_get_string(const char *module, const char *key, const ch
     if ( (strcmp(item->key, ckey) == 0) && (item->value->type == NX_VALUE_TYPE_STRING) )
     {
 	ASSERT(item->value->string != NULL);
-	*result = item->value->string->buf;
+	*result = strdup(item->value->string->buf);
 	item->used = TRUE;
 	return ( TRUE );
     }

@@ -12,9 +12,10 @@ Vendor:         NXLog Ltd
 URL:		http://nxlog.org
 #@rhel7@BuildRequires:	apr-devel pcre-devel openssl-devel libdbi-devel libcap-devel gcc libtool glibc-devel perl rpm-build tar make which
 #@sles15|opensuse-leap15@BuildRequires: apr-devel pcre-devel libopenssl-devel libdbi-devel libcap-devel gcc libtool glibc-devel perl rpm-build tar make which
-#@rhel8@BuildRequires:	apr-devel pcre-devel openssl-devel libcap-devel expat-devel gcc libtool glibc-devel libgcc perl perl-ExtUtils-Embed rpm-build tar make which
+#@rhel8|rhel9@BuildRequires:	apr-devel pcre-devel openssl-devel libcap-devel expat-devel gcc libtool glibc-devel libgcc perl perl-ExtUtils-Embed rpm-build tar make which
 Prereq(post,preun):	/sbin/install-info
-#@rhel7|rhel8@Requires: shadow-utils, apr >= 1.2, libdbi >= 0.8.1, openssl, pcre, expat, zlib
+#@rhel7@Requires: shadow-utils, apr >= 1.2, libdbi >= 0.8.1, openssl, pcre, expat, zlib
+#@rhel8|rhel9@Requires: shadow-utils, apr >= 1.2, openssl, pcre, expat, zlib
 #@sles15|opensuse-leap15@Requires: shadow, libapr1 >= 1.2, pcre, libexpat1, zlib
 #BuildArchitectures:	x86_64
 BuildRoot:	%{_tmppath}/%{name}-root
@@ -51,7 +52,7 @@ strip $RPM_BUILD_ROOT/usr/bin/*
 install -d -m 755 $RPM_BUILD_ROOT/usr/lib/systemd/system
 install -m 644 packaging/redhat/nxlog.service $RPM_BUILD_ROOT/usr/lib/systemd/system/nxlog.service
 
-install -d -m 0770 $RPM_BUILD_ROOT/run/nxlog
+#install -d -m 0770 $RPM_BUILD_ROOT/run/nxlog
 install -d -m 0770 $RPM_BUILD_ROOT/var/lib/nxlog/cert
 install -d -m 0770 $RPM_BUILD_ROOT/var/spool/nxlog
 install -d -m 0770 $RPM_BUILD_ROOT/var/log/nxlog
@@ -70,13 +71,13 @@ install -m 664 packaging/redhat/nxlog.conf $RPM_BUILD_ROOT/etc/nxlog/nxlog.conf
 /usr/lib/nxlog/modules/*
 /usr/share/doc/nxlog-ce/*
 /usr/share/nxlog-ce/*
-#@rhel7|rhel8@/usr/share/perl5/vendor_perl/Log/Nxlog.pm
+#@rhel7|rhel8|rhel9@/usr/share/perl5/vendor_perl/Log/Nxlog.pm
 #@sles15|opensuse-leap15@/usr/lib/perl5/vendor_perl/5.26.1/Log/Nxlog.pm
 %config /usr/lib/systemd/system/nxlog.service
 %config /etc/nxlog/nxlog.conf
 %dir /etc/nxlog/nxlog.d
 
-%attr(0770, nxlog, nxlog) /run/nxlog
+#%attr(0770, nxlog, nxlog) /run/nxlog
 %attr(0770, nxlog, nxlog) /var/lib/nxlog/cert
 %attr(0770, nxlog, nxlog) /var/spool/nxlog
 %attr(0770, nxlog, nxlog) /var/log/nxlog

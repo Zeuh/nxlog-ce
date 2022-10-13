@@ -48,10 +48,14 @@ int main(int argc, const char * const *argv, const char * const *env)
     nx_config_cache_set_string("test", "skey1", "test1");
     ASSERT(nx_config_cache_get_string("test", "skey1", &stringval) == TRUE);
     ASSERT(strcmp(stringval, "test1") == 0);
+    free(stringval);
+    stringval = NULL;
 
     nx_config_cache_set_string("test", "skey2", "test2");
     ASSERT(nx_config_cache_get_string("test", "skey2", &stringval) == TRUE);
     ASSERT(strcmp(stringval, "test2") == 0);
+    free(stringval);
+    stringval = NULL;
 
     printf("%s:	OK\n", argv[0]);
     return ( 0 );

@@ -25,6 +25,11 @@
 #define OM_RAIJIN_RAW_EVENT_PREFIX "{\"raw_event\":\""
 #define OM_RAIJIN_RAW_EVENT_SUFFIX "\"}\n"
 
+#define OM_RAIJIN_LAST_CHUNK "0\r\n\r\n"
+#define OM_RAIJIN_LAST_CHUNK_LEN 5
+
+#define OM_RAIJIN_HTTP_VER "HTTP/1.1"
+
 #define OM_RAIJIN_DEFAULT_CONNECT_TIMEOUT (APR_USEC_PER_SEC * 30)
 #define OM_RAIJIN_TIMEOUT_SEC 30
 
@@ -855,9 +860,9 @@ static void om_raijin_check_resp_head(nx_module_t *module)
 
     BIO_get_mem_data(modconf->bio_resp_head, &ptr);
 
-    if ( strncmp(ptr, "HTTP/", 5) != 0 )
+    if ( strncmp(ptr, OM_RAIJIN_HTTP_VER" ", sizeof(OM_RAIJIN_HTTP_VER" ") - 1) != 0 )
     {
-	throw_msg("invalid HTTP response");
+	throw_msg("Invalid HTTP version in status line: %s", ptr);
     }
     for ( ; *ptr != ' '; ptr++ );
     for ( ; *ptr == ' '; ptr++ );
@@ -866,9 +871,13 @@ static void om_raijin_check_resp_head(nx_module_t *module)
 	   || (strncmp(ptr, "202 ", 4) == 0)
 	   || (strncmp(ptr, "200 ", 4) == 0)) )
     {
+        char *code = ptr;
 	for ( i = 0; (ptr[i] != '\0') && (ptr[i] != '\r'); i++ );
 	ptr[i] = '\0';
-	throw_msg("HTTP response status is not OK: %s", ptr);
+        throw_msg("Invalid HTTP response from %s:%u: '%s'",
+                  modconf->server.host,
+                  modconf->server.port,
+                  ptr);
     }
     for ( i = 0; (ptr[i] != '\0') && (ptr[i] != '\r'); i++ );
     for ( ; (ptr[i] == '\r') || (ptr[i] == '\n'); i++ );
@@ -927,7 +936,10 @@ static void om_raijin_check_resp_head(nx_module_t *module)
 */
     if ( modconf->content_length > 1024*1024*100 )
     {
-	throw_msg("Content-Length too large: %u", modconf->content_length);
+        throw_msg("Invalid HTTP response from %s:%u: Content-Length too large: %u",
+                  modconf->server.host,
+                  modconf->server.port,
+                  modconf->content_length);
     }
 }
 
@@ -1550,11 +1562,9 @@ static void om_raijin_read_response(nx_module_t *module)
         int rv = SSL_ERROR_NONE;
         int nbytes = NX_OM_RAIJIN_RESPBUFSIZE;
 
-        while ( (rv = nx_ssl_read(modconf->ssl, (modconf->respbuf + modconf->respbuflen), &nbytes)) == SSL_ERROR_NONE )
-        {
-            modconf->respbuflen += nbytes;
-            nbytes = (int) (NX_OM_RAIJIN_RESPBUFSIZE - modconf->respbuflen);
-        }
+        rv = nx_ssl_read(modconf->ssl, (modconf->respbuf + modconf->respbuflen), &nbytes);
+        modconf->respbuflen += nbytes;
+        nbytes = (int) (NX_OM_RAIJIN_RESPBUFSIZE - modconf->respbuflen);
 
 	switch ( rv )
 	{
@@ -1594,11 +1604,9 @@ static void om_raijin_read_response(nx_module_t *module)
         apr_status_t rv;
         apr_size_t nbytes = NX_OM_RAIJIN_RESPBUFSIZE;
 
-        while ( (rv = apr_socket_recv(modconf->sock, (modconf->respbuf + modconf->respbuflen), &nbytes)) == APR_SUCCESS )
-        {
-            modconf->respbuflen += nbytes;
-            nbytes = (apr_size_t) (NX_OM_RAIJIN_RESPBUFSIZE - modconf->respbuflen);
-        }
+        rv = apr_socket_recv(modconf->sock, (modconf->respbuf + modconf->respbuflen), &nbytes);
+        modconf->respbuflen += nbytes;
+        nbytes = (apr_size_t) (NX_OM_RAIJIN_RESPBUFSIZE - modconf->respbuflen);
 
         if ( rv != APR_SUCCESS )
         {
@@ -1683,19 +1691,22 @@ static void om_raijin_read_response(nx_module_t *module)
     // Parse body
     if ( (modconf->chunked == TRUE) &&
          (modconf->respbuflen > 0) &&
-         (has_body == TRUE) )
+         (has_body == TRUE) &&
+         (strcmp((modconf->respbuf + modconf->respbuflen - OM_RAIJIN_LAST_CHUNK_LEN), OM_RAIJIN_LAST_CHUNK) == 0) )
     {
         boolean parse_body_res = om_raijin_read_chunked_body(modconf,
                                                              (modconf->respbuf + modconf->respheaderlen),
                                                              (modconf->respbuflen - modconf->respheaderlen));
-
 //        nx_dump(APR_SUCCESS, NX_LOGLEVEL_DEBUG, NX_LOGMODULE, "BODY", respbuf_ptr, len);
 
         if ( parse_body_res != TRUE )
         {
             om_raijin_disconnect(module, TRUE);
-            om_raijin_reset(module);
-            throw_msg("Can't parse response chunked body");
+            throw_msg("Invalid HTTP response from %s:%u: '%.*s'",
+                      modconf->server.host,
+                      modconf->server.port,
+                      (modconf->respbuflen - modconf->respheaderlen),
+                      (modconf->respbuf + modconf->respheaderlen));
         }
 
         if ( (parse_body_res == TRUE) &&
@@ -1706,9 +1717,13 @@ static void om_raijin_read_response(nx_module_t *module)
 
         if ( parse_body_res != TRUE )
         {
-            om_raijin_disconnect(module, TRUE);
-            om_raijin_reset(module);
-            throw_msg("Can't parse JSON response");
+            // stop reconnect
+            om_raijin_disconnect(module, FALSE);
+            throw_msg("Invalid HTTP response from %s:%u: '%.*s'",
+                      modconf->server.host,
+                      modconf->server.port,
+                      (modconf->respbuflen - modconf->respheaderlen),
+                      (modconf->respbuf + modconf->respheaderlen));
         }
 
         //make sure that `got_resp_body` == TRUE even for empty body 0<crlf><crlf>
