@@ -1,4 +1,4 @@
-SUBDIRS	= src test doc
+SUBDIRS	= src test
 
 maintainer-clean-local:
 	-$(RM) aclocal.m4 configure config.h stamp-h1

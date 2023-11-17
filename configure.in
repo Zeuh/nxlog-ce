@@ -439,11 +439,6 @@ AC_SUBST(LIBZLIB)
 AC_SUBST(WIN32)
 
 AC_OUTPUT(Makefile
-	doc/Makefile
-	   doc/reference-manual/Makefile
-	      doc/reference-manual/config-examples/Makefile
-	      doc/reference-manual/en/Makefile
-	      doc/reference-manual/hu/Makefile
 	test/Makefile
 	   test/common/Makefile
 	   test/coresrc/Makefile

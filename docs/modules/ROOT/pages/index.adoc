@@ -9,3 +9,5 @@ include::partial$configuration.adoc[]
 include::partial$language.adoc[]
 
 include::partial$modules.adoc[leveloffset=-1]
+
+include::partial$troubleshooting.adoc[]

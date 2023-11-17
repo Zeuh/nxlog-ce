@@ -1,5 +1,7 @@
+* 2023-04-13 3.2.2329
+   [4691] file_name() fixed 
 * 2022-10-03 3.1.2319
-   [4631] Fixed a timezone issue in xm_msdns when parsing a date string
+   [4631] Fixed timezones and warnings in src/common/date.c
    [4613] Fixed memory leak in om_python
    [4555] Updated openssl to 1.1.1q in windows and docker image to RockyLinux9 to address CVE-2020-1971 and CVE-2020-1968
    [3844] Fixed parsing error in om_raijin

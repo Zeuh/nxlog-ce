@@ -1915,7 +1915,7 @@ const char *nx_module_input_name_get(nx_module_input_t *input)
 	{
 	    const char *filename;
 
-	    filename = (const char *) nx_module_input_data_get(input, "filename");
+	    filename = (const char *) nx_module_input_data_get(input, NX_MODULE_INPUT_CONTEXT_FILENAME);
 	    if ( filename!= NULL )
 	    {
 		input->name = apr_pstrdup(input->pool, filename);

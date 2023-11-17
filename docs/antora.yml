@@ -1,6 +1,6 @@
 name: ce
-title: NXLog Community Edition Reference Manual
-version: 'v3.0'
+title: NXLog CE Reference Manual
+version: 'v3.1'
 display_version:
 start_page: ROOT:index.adoc
 nav:
@@ -16,11 +16,11 @@ asciidoc:
     attribute-missing: warn
     companyName: NXLog
     companyNameFormal: NXLog Ltd.
-    companyWebsite: link:https://nxlog.co[NXLog website]
+    companyWebsite: https://nxlog.co[NXLog website]
     productNameCE: NXLog Community Edition
     productNameEE: NXLog Enterprise Edition
     productName: NXLog
-    productversion: v3.0
+    productversion: v3.1
     productNameMgr: NXLog Manager
     productNameMinder: NXLog Agent Minder
     windows-perl-version: 5.28.2.1
@@ -28,8 +28,8 @@ asciidoc:
     copyright: Copyright ©
     revremark: Copyright ©
     manmanual: NXLog
-    mansource: NXLog v3.0
-    manversion: v3.0
+    mansource: NXLog v3.1
+    manversion: v3.1
     man-linkstyle: pass:[blue R < >]
     graphviz-style: graph [bgcolor=transparent,fontname="sans bold",fontsize=9.2,color="#7A2518"]; node [shape=box,style="rounded,filled",fillcolor="#FEFECE", fontname=sans, fontsize=9.2]; edge [fontname=sans, fontsize=9.2, color=black];
     graphviz-parent-cluster-style: bgcolor=gray95;

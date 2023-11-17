@@ -98,8 +98,7 @@ syslog_snare::: Output in `$raw_event` is formatted in the SNARE Syslog
   <<xm_syslog_proc_to_syslog_snare,to_syslog_snare()>> procedure. This should
   be used in conjunction with the <<im_mseventlog,im_mseventlog>> or
   <<im_msvistalog,im_msvistalog>> module to produce an output compatible with
-  https://www.intersectalliance.com/our-product/snare-agent/operating-system-agents/snare-agent-for-windows/[Snare
-  Agent for Windows].
+  https://www.snaresolutions.com/products/snare-agents/windows-epilog-agent/[Snare Agent for Windows].
 
 [[pm_transformer_config_outputformat_xml]]
 XML::: Output in `$raw_event` is formatted in XML. This does the same as the

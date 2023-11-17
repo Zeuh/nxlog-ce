@@ -1,0 +1,61 @@
+= Release notes
+
+== {productNameCE} 3.2
+
+Release date:: 13 April 2023
+
+== {productNameCE} 3.1
+
+Release date:: 12 October 2022
+
+{empty}
+
+New::
++
+* Added support for Ubuntu 22.04 and Red Hat Enterprise Linux 9
+* Updated the default configuration file shipped with Windows packages to include the contents of `nxlog.d`.
+The change is not automatically applied on upgrade if the configuration file has been modified.
+To apply the change manually, add the following line to your configuration file:
++
+[source,config]
+----
+include %CONFDIR%\\*.conf
+----
+
+{empty}
+
+Known issues::
++
+* The Python modules on Windows require manual configuration:
++
+. https://www.python.org/downloads/release/python-3107/[Download] and install Python 3.10.
+. Copy `python310.dll` from the Python installation directory to the {productName} installation directory and rename it to `libpython3.10.dll`.
+
+== {productNameCE} 3.0
+
+Release date:: 2 February 2022
+
+{empty}
+
+New::
++
+* xref:index.adoc#im_systemd[im_systemd] module to read the Linux systemd journal
+* xref:index.adoc#im_pipe[im_pipe] module to collect logs from named pipes on UNIX-like operating systems
+* xref:index.adoc#om_raijin[om_raijin] module to ship logs to https://raijin.co/[Raijin Database].
+* Perl modules for extending {productName} functionality with custom Perl scripts
+* Python modules for extending {productName} functionality with custom Python scripts on Linux.
+Support for Windows will be available in the next release.
+* Lifted the 256 source limitation in xref:index.adoc#im_msvistalog[im_msvistalog]
+* Fixed a security issue in file output modules
+
+{empty}
+
+Discontinued modules::
+
+* The _pm_filter_ module is no longer supported.
+Its functionality is available in the {productName} language with the xref:index.adoc#core_proc_drop[drop()] procedure.
+See https://docs.nxlog.co/userguide/configure/filtering.html[Filtering logs] in the {productName} User Guide.
+
+{empty}
+
+NOTE: We advise to back up and test your configuration when updating to {productNameCE} 3.0.

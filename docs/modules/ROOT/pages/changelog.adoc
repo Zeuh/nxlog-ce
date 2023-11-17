@@ -1,0 +1,55 @@
+= Changelog
+
+== 3.2.2329 (13 April 2023)
+
+[source]
+----
+- [4691] file_name() fixed
+
+----
+
+== 3.1.2319 (12 October 2022)
+
+[source]
+----
+- [4631] Fixed timezones and warnings in src/common/date.c
+- [4613] Fixed a memory leak in om_python
+- [4555] Updated OpenSSL in the Windows package to to 1.1.1q and the Docker image to RockyLinux9 to address CVE-2020-1971 and CVE-2020-1968
+- [3844] Fixed a parsing error in om_raijin
+- [3712] Fixed the syslog severity in xm_syslog
+- [4539] Added support for Red Hat 9
+- [4251] Added support for Ubuntu 22
+- [3854] Fixed inconsistencies in the default configuration file
+- [4450] Fixed a crash caused by a double free in om_ssl
+----
+
+== 3.0.2284 (13 May 2022)
+
+[source]
+----
+- [3469] Fixed Python integration on Windows
+- [3926] Fixed excessive CPU usage when im_msvistalog is loaded
+- [4065] Fixed an exit crash on Windows
+----
+
+== 3.0.2272 (2 February 2022)
+
+[source]
+----
+- [2985] Fixed an error in om_file leading to a potential DoS reported in CVE-2020-35488
+- [3503] Fixed an error in exec_async causing a file handle leak on Windows
+- [2655] Updated the Linux packages to use systemd units
+- [2653] Fixed build issues on recent openSUSE versions
+- [2267] Removed obsolete pm_filter module
+- [2278] Added im_pipe input module
+- [3343] Added support for quoted literal file names in the configuration
+- [2769] Updated xm_kvp to match NXLog Enterprise version 5's implementation
+- [2270] Added xm_grok extension module
+- [2277] Added im_systemd input module
+- [2271] Updated im_tcp and om_tcp modules
+- [2272] Updated im_udp and om_udp modules
+- [2269] Added Perl language modules
+- [2639] Removed the 256 source limitation from im_msvistalog
+- [2268] Added Python language modules
+- [2639] Added om_raijin module for sending data to Raijin, the schemaless database engine
+----

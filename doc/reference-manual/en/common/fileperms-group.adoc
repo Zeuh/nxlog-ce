@@ -1,6 +1,0 @@
-[id='{module}_config_group']
-Group:: Use this directive to set the group ownership for the created
-  socket or pipe or file. By default, this is the group {productName} is running as, (which
-  may be specified by the global <<config_global_group,Group>> directive).
-  This directive is not currently supported on Windows.
-

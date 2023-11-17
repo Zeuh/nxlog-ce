@@ -1,0 +1,95 @@
+== Troubleshooting
+
+When issues arise while configuring or maintaining an {productName} instance, a
+stepwise troubleshooting approach (moving from the most likely and simple cases
+to the more complex and rare ones) generally yields favorable results.
+
+By default, {productName} generates log messages about its operations.
+Inspecting these logs should be the first troubleshooting step when {productName} is not functioning as expected.
+
+=== Log file
+
+The <<config_global_logfile,LogFile>> global directive in the {productName} configuration file specifies the path to its log file, which must resolve to an existing directory.
+The directive defaults to `C:\Program Files\nxlog\data\nxlog.log` on Windows and `/opt/nxlog/var/log/nxlog/nxlog.log` on Linux-based systems.
+You can disable logging to file by removing the _LogFile_ directive.
+
+NOTE: Some Windows applications, including WordPad, cannot open the log file while the {productName} process is running because of exclusive file locking.
+Instead, use a viewer that does not lock the file, such as Notepad.
+
+=== systemd journal
+
+On Linux-based systems, the {productName} service is controlled by `systemd`.
+The `systemd journal` captures the application standard output and standard error streams, which includes {productName}'s internal logging.
+Logs are available in the `journal` database even if logging to file is not enabled or the log file is deleted.
+You can use the https://man7.org/linux/man-pages/man1/journalctl.1.html[journalctl] tool to view the logs.
+The following are some useful `journalctl` commands for troubleshooting.
+
+NOTE: A user must be a member of the `systemd-journal` group to access the systemd journal logs.
+
+This command displays all {productName} journal entries since it was installed, ordered by oldest first.
+
+[source,console]
+----
+$ journalctl --unit nxlog
+----
+
+Use the `-b` option to only display log entries from the current boot.
+
+[source,console]
+----
+$ journalctl --unit nxlog -b
+----
+
+Use the `--since` and `--until` options to narrow down the logging to a specific time-frame.
+The time is specified in local time.
+
+[source,console]
+----
+$ journalctl --unit nxlog --since "2022-08-04 15:00:00" --until "2022-08-04 15:30:00"
+----
+
+You can redirect the output to file for easier processing.
+
+[source,console]
+----
+$ journalctl --unit nxlog --since "2022-08-04 15:00:00" >nxlog.log
+----
+
+Logs are displayed in the syslog-style format by default.
+You can change the output format, for example, to JSON, with the `-o` option.
+
+[source,console]
+----
+$ journalctl --unit nxlog --since "2022-08-04 15:00:00" -o json
+----
+
+Actively follow live logs with the `-f` option.
+
+[source,console]
+----
+$ journalctl --unit nxlog -f
+----
+
+=== Change the logging level
+
+The default logging level is `INFO`.
+You can set the log level to `DEBUG` to record more detailed information.
+However, this level produces a large amount of logging, so we only recommend it for troubleshooting.
+
+To temporarily change the logging level for a running instance:
+
+* On Linux, send SIGUSR2:
++
+[source,console]
+----
+# kill -SIGUSR2 $PID
+----
+
+* On Windows, send service control command 201:
++
+[source,console]
+----
+> sc control nxlog 201
+----
+
+For the change to persist between {productName} restarts, set the <<config_global_loglevel,LogLevel>> directive in the configuration to `DEBUG` and restart {productName}.
