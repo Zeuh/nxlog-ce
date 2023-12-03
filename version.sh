@@ -7,7 +7,7 @@ if test -d .git; then
         echo "git not found";
         exit 1;
     fi
-    VERSION_PATCH=`git log --pretty=oneline 2>/dev/null | wc -l`
+    VERSION_PATCH=`git log --pretty=oneline 2>/dev/null | wc -l | tr -d ' '`
     echo ${VERSION_PATCH} >svn_version.txt 
 else
     SVNVERSIONCMD=`which svnversion 2>/dev/null`
@@ -20,4 +20,4 @@ else
 fi
 
 VERSION=`cat VERSION`
-echo -n "${VERSION}.${VERSION_PATCH}" |sed s/M//
+printf "${VERSION}.${VERSION_PATCH}"
