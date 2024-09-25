@@ -166,7 +166,7 @@ void nx_ctx_parse_cfg(nx_ctx_t *ctx, const char *cfgpath)
 				      "user", "group", "rootdir", "spooldir",
 				      "nofreeonexit", "panic", "threads", 
 				      "ignoreerrors", "suppressrepeatinglogs",
-				      "flowcontrol",
+				      "flowcontrol", "escapeglobpatterns",
 				      NULL };
     int i;
     boolean found;
